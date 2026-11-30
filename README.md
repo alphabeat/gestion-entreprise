@@ -93,7 +93,7 @@ gestion-entreprise/
 
 ## To-do : prochaines étapes
 
-Priorités tirées de la [correspondance avec Small Business](docs/correspondance-small-business.md). Les phases 1 à 3 couvrent les 44 skills d'origine, sauf les 6 écartées volontairement.
+Priorités tirées de la [correspondance avec Small Business](docs/correspondance-small-business.md). Le plan détaillé jusqu'à la publication (vérifications, tests, stores) est dans [docs/feuille-de-route.md](docs/feuille-de-route.md). Les phases 1 à 3 couvrent les 44 skills d'origine, sauf les 6 écartées volontairement.
 
 **À vérifier sur un vrai compte**
 
