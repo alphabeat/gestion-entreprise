@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "gestion-entreprise",
+  "version": "0.1.0",
+  "description": "Harnais agentique pour PME, startups et freelances en France : cloture mensuelle, relance factures, suivi de tresorerie, prospection commerciale. Connecteurs Qonto et Pennylane (MCP officiels) et wrappers API pour la paie et la RH.",
+  "author": {
+    "name": "Julien Kilo",
+    "url": "https://julienkilo.com"
+  },
+  "homepage": "https://github.com/alphabeat/gestion-entreprise",
+  "repository": "https://github.com/alphabeat/gestion-entreprise",
+  "license": "MIT",
+  "keywords": ["pme", "freelance", "france", "compta", "tresorerie", "qonto", "pennylane", "paie"],
+  "extensions": {
+    "ai.mistral.vibe": {
+      "schemaVersion": 1,
+      "displayName": "Gestion Entreprise FR",
+      "toolNamespace": "gestionEntreprise"
+    }
+  }
+}
