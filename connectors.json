@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "connectors": [
+    {
+      "id": "google",
+      "tools": ["gmail_create_draft", "gmail_send_message", "gmail_search_messages", "drive_search_files", "sheets_append_values"]
+    },
+    {
+      "id": "hubspot",
+      "tools": ["hubspot_search_crm", "hubspot_create_contact", "hubspot_list_deals"]
+    },
+    {
+      "id": "notion",
+      "tools": ["notion_search", "notion_create_pages", "notion_query_multiple_data_sources", "notion_update_page"]
+    },
+    {
+      "id": "slack",
+      "tools": ["slack_post_message", "slack_list_channels"]
+    }
+  ]
+}

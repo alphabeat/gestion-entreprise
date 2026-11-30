@@ -33,12 +33,19 @@ gestion-entreprise/
 ├── mcp.json                        # MCP distants officiels (Qonto, Pennylane)
 ├── connectors.json                 # connecteurs geres Vibe declares
 ├── skills/                         # une skill par domaine, invoquables en /gestion-entreprise:<skill>
-│   └── smb-router/                 # routeur en langage naturel
+│   ├── smb-router/                 # routeur en langage naturel (point d'entree)
+│   ├── cloture-mensuelle/          # rapprochement Qonto/Pennylane, recap chiffre, checklist
+│   ├── relance-factures/           # creances Pennylane, relances en brouillon email
+│   ├── suivi-tresorerie/          # prevision 30/60/90 jours, alertes de seuil
+│   ├── prospection-commerciale/    # cible, prospects, sequences en brouillons
+│   └── prep-paie/                  # lecture PayFit/Silae, recap a valider (priorite 5)
 ├── servers/                        # wrappers MCP stdio pour les API sans MCP officiel
+│   └── payfit/                     # preuve du pattern (API partenaire PayFit, read-only)
+├── scripts/                        # guard.py, appele par les hooks pre_tool
 └── ai.mistral.vibe/
-    ├── hooks.toml                  # garde-fous pre_tool sur actions a risque
-    ├── knowledge/                  # reglementation FR et regles donnees sensibles
-    └── agents/                     # sous-agents specialises (comptable, paie, commercial)
+    ├── hooks.toml                  # garde-fous pre_tool sur actions irreversibles
+    ├── knowledge/                  # reglementation-fr (TVA/URSSAF 2026), donnees-sensibles
+    └── agents/                     # sous-agents : comptable, paie, commercial
 ```
 
 ## Regles de securite
