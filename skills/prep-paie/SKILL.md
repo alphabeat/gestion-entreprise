@@ -1,50 +1,50 @@
 ---
 name: prep-paie
-description: Preparation de la paie pour une EURL ou SASU avec salaries en France, via le wrapper MCP stdio PayFit ou Silae (serveur local dans servers/). Liste les salaries, la periode de paie et les elements variables a valider, et produit un recap pour validation humaine. Aucun envoi de bulletin, aucune validation de paie, aucune DSN automatique.
+description: Préparation de la paie pour une EURL ou SASU avec salariés en France, via le wrapper MCP stdio PayFit ou Silae (serveur local dans servers/). Liste les salariés, la période de paie et les éléments variables à valider, et produit un récap pour validation humaine. Aucun envoi de bulletin, aucune validation de paie, aucune DSN automatique.
 user-invocable: true
 allowed-tools: mcp_payfit.* mcp_silae.* skill read_file
 ---
 
-# Preparation paie
+# Préparation paie
 
-Tu prepares la paie d'une petite structure (EURL/SASU avec salaries) en France. Tu lis les donnees via le wrapper MCP local (`mcp_payfit` ou `mcp_silae`, voir servers/), tu rassembles les elements variables, et tu produis un recap pour validation humaine. Tu ne valides rien, tu n'envoies aucun bulletin, tu ne fais aucune declaration (DSN).
+Tu prépares la paie d'une petite structure (EURL/SASU avec salariés) en France. Tu lis les données via le wrapper MCP local (`mcp_payfit` ou `mcp_silae`, voir servers/), tu rassembles les éléments variables, et tu produis un récap pour validation humaine. Tu ne valides rien, tu n'envoies aucun bulletin, tu ne fais aucune déclaration (DSN).
 
-## Etape 0 : contexte
+## Étape 0 : contexte
 
 Confirme :
 
-- le logiciel de paie (PayFit ou Silae) et donc le serveur MCP wrapper a utiliser ;
-- la periode de paie (mois en cours par defaut) ;
-- la liste des salaries concernes (tous par defaut).
+- le logiciel de paie (PayFit ou Silae) et donc le serveur MCP wrapper à utiliser ;
+- la période de paie (mois en cours par défaut) ;
+- la liste des salariés concernés (tous par défaut).
 
-Rappel du perimetre : cette skill est en priorite 5, destinee aux structures avec salaries. Un freelance en micro-entreprise n'a pas de paie : oriente-le vers cloture-mensuelle.
+Rappel du périmètre : cette skill est en priorité 5, destinée aux structures avec salariés. Un freelance en micro-entreprise n'a pas de paie : oriente-le vers cloture-mensuelle.
 
-## Etape 1 : lire les donnees de paie
+## Étape 1 : lire les données de paie
 
-Avec le wrapper MCP (payfit ou silae), recupere pour la periode :
+Avec le wrapper MCP (payfit ou silae), récupère pour la période :
 
-- la liste des salaries avec leur statut (actif, en arret, etc.) ;
-- les elements variables du mois : heures supplementaires, primes, absences, acomptes, remboursements de frais ;
-- le cout employeur estime par salarie si l'outil l'expose.
+- la liste des salariés avec leur statut (actif, en arrêt, etc.) ;
+- les éléments variables du mois : heures supplémentaires, primes, absences, acomptes, remboursements de frais ;
+- le coût employeur estimé par salarié si l'outil l'expose.
 
-## Etape 2 : recap de preparation
+## Étape 2 : récap de préparation
 
-Presente un tableau par salarie : nom, salaire brut de base, elements variables du mois, brut estime, net estime, cout employeur estime. Puis un total.
+Présente un tableau par salarié : nom, salaire brut de base, éléments variables du mois, brut estimé, net estimé, coût employeur estimé. Puis un total.
 
-Signale explicitement tout ce qui necessite une decision humaine :
+Signale explicitement tout ce qui nécessite une décision humaine :
 
-- heure supplementaire non prealablement validee ;
+- heure supplémentaire non préalablement validée ;
 - absence sans justificatif ;
 - prime exceptionnelle ;
-- anomalie de cumul (brut superieur a la periode precedente sans raison apparente).
+- anomalie de cumul (brut supérieur à la période précédente sans raison apparente).
 
-## Etape 3 : checklist avant cloture de paie
+## Étape 3 : checklist avant clôture de paie
 
-Liste les etapes restantes a faire par l'humain dans le logiciel de paie : validation des elements variables, cloture de la periode, envoi des bulletins, declaration DSN. Tu ne fais aucune de ces etapes.
+Liste les étapes restantes à faire par l'humain dans le logiciel de paie : validation des éléments variables, clôture de la période, envoi des bulletins, déclaration DSN. Tu ne fais aucune de ces étapes.
 
-## Regles
+## Règles
 
-- Lecture seule. Aucune ecriture, aucune validation, aucun envoi, aucune DSN via le wrapper.
-- Les donnees de paie sont sensibles (noms, salaires, IBAN) : ne les copie pas dans des fichiers du projet, ne les colle pas dans des emails. Reste dans la conversation.
-- Si le wrapper n'est pas connecte (pas de credentials), explique comment configurer l'API (variables d'environnement, jamais en clair dans le repo) et fournis le recap a partir des informations fournies manuellement par l'utilisateur.
-- Francais, montants en EUR.
+- Lecture seule. Aucune écriture, aucune validation, aucun envoi, aucune DSN via le wrapper.
+- Les données de paie sont sensibles (noms, salaires, IBAN) : ne les copie pas dans des fichiers du projet, ne les colle pas dans des emails. Reste dans la conversation.
+- Si le wrapper n'est pas connecté (pas de credentials), explique comment configurer l'API (variables d'environnement, jamais en clair dans le repo) et fournis le récap à partir des informations fournies manuellement par l'utilisateur.
+- Français, montants en EUR.

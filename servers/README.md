@@ -1,14 +1,14 @@
 # servers/ : wrappers MCP stdio pour les API sans MCP officiel
 
-Pattern : quand un logiciel francais n'expose pas de MCP public (PayFit, Silae, Lucca, Cegid, Sage, EBP), on ecrit un petit serveur MCP stdio en Python stdlib, declare dans `mcp.json`, qui appelle l'API officielle en lecture seule.
+Pattern : quand un logiciel français n'expose pas de MCP public (PayFit, Silae, Lucca, Cegid, Sage, EBP), on écrit un petit serveur MCP stdio en Python stdlib, déclaré dans `mcp.json`, qui appelle l'API officielle en lecture seule.
 
-Regles du pattern :
+Règles du pattern :
 
-- Lecture seule au MVP : aucun tool d'ecriture, aucun envoi, aucun paiement.
+- Lecture seule au MVP : aucun tool d'écriture, aucun envoi, aucun paiement.
 - Credentials uniquement via variables d'environnement (ex. `PAYFIT_API_KEY`), jamais en clair dans le repo. Voir `.env.example`.
-- Le serveur demarre meme sans credentials et repond aux appels par une erreur explicite, pour que le plugin charge sans erreur partout.
-- Le meme squelette sert pour Silae (`servers/silae/server.py`, a écrire sur le meme modele) et tout autre éditeur API-only.
+- Le serveur démarre même sans credentials et répond aux appels par une erreur explicite, pour que le plugin charge sans erreur partout.
+- Le même squelette sert pour Silae (`servers/silae/server.py`, à écrire sur le même modèle) et tout autre éditeur API-only.
 
 ## payfit/
 
-Wrapper pour l'API partenaire PayFit (`https://partner-api.payfit.com`), auth Bearer (cle API privee ou jeton OAuth2). Tools exposés : `list_employees`, `get_company_info`.
+Wrapper pour l'API partenaire PayFit (`https://partner-api.payfit.com`), auth Bearer (clé API privée ou jeton OAuth2). Tools exposés : `list_employees`, `get_company_info`.

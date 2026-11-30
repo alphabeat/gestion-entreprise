@@ -1,61 +1,94 @@
 # gestion-entreprise
 
-Harnais agentique (plugin Vibe, compatible Claude) pour les PME, startups et freelances en France. Inspire du plugin Small Business d'Anthropic, localise pour l'ecosysteme francais.
+Plugin agentique pour gérer une petite entreprise française depuis un assistant IA : clôture mensuelle, relance des factures impayées, suivi de trésorerie, prospection commerciale et préparation de la paie.
 
-## Perimetre MVP
+Il s'adresse aux freelances, micro-entreprises, EURL/SASU et petites PME. Il se branche sur les outils déjà utilisés (Qonto, Pennylane, PayFit, HubSpot, Notion) et ne fait **que lire et préparer** : aucun virement, aucun envoi, aucune écriture comptable sans validation humaine.
 
-Segment prioritaire : freelance / micro-entreprise.
+Conçu pour [Mistral Vibe](https://mistral.ai) (format Agent Plugins 1.0), inspiré du plugin Small Business d'Anthropic et adapté au contexte français (TVA, URSSAF, micro-entreprise, DSN).
 
-Workflows pilotes, par ordre de priorite :
+## Ce que fait le plugin
 
-1. Cloture mensuelle
-2. Relance factures
-3. Suivi de tresorerie
-4. Prospection commerciale
-5. Preparation paie (EURL/SASU avec salaries, via wrapper API PayFit ou Silae)
+| Workflow | Ce que vous obtenez | Outils lus |
+|---|---|---|
+| **Clôture mensuelle** | Rapprochement banque/compta, récapitulatif chiffré du mois (CA, TVA, cotisations URSSAF, solde), échéances à venir | Qonto, Pennylane |
+| **Relance factures** | Liste des impayés triée par retard, relances rédigées en trois niveaux, brouillons d'emails prêts à valider | Pennylane, Qonto, Gmail |
+| **Suivi de trésorerie** | Prévision à 30, 60 et 90 jours, alertes quand le solde passe sous un seuil | Qonto, Pennylane |
+| **Prospection commerciale** | Pitch, séquence de trois messages, liste de prospects dédupliquée, brouillons | HubSpot, Notion, Google Sheets, Gmail |
+| **Préparation paie** | Récapitulatif par salarié et liste des décisions à prendre avant clôture de la paie | PayFit (Silae prévu) |
 
-Connecteurs pilotes :
+Pas besoin de connaître le nom des workflows : le **routeur** (`smb-router`) comprend une demande en langage naturel, vérifie le contexte (forme juridique, outils, période) et lance le bon workflow.
 
-- Qonto (MCP officiel, OAuth)
-- Pennylane (MCP officiel, OAuth)
-- PayFit ou Silae (API seule, via wrapper MCP stdio maison, pour prouver le pattern applicable aux logiciels sans MCP public : Cegid, Sage, EBP, Lucca)
+> Exemple : « Fais-moi la clôture d'octobre » ou « Qui me doit de l'argent ? »
 
 ## Installation (Vibe)
 
-Le plugin se decouvre dans `~/.vibe/plugins/gestion-entreprise/` (global) ou `.vibe/plugins/gestion-entreprise/` (projet, dossier trusted). Penser a `/reload` puis verifier avec `/plugins`.
+1. Copier ou cloner ce dépôt dans l'un de ces dossiers :
+   - `~/.vibe/plugins/gestion-entreprise/` pour tous vos projets ;
+   - `.vibe/plugins/gestion-entreprise/` pour un seul projet (le dossier doit être de confiance).
+2. Dans Vibe, lancer `/reload`, puis `/plugins` pour vérifier que le plugin est chargé.
+3. Connecter les outils (voir ci-dessous).
+4. Appeler une skill avec `/gestion-entreprise:<skill>`, ou simplement décrire votre besoin.
 
-## Structure
+## Connecter vos outils
+
+**Qonto et Pennylane** : MCP officiels, connexion par OAuth au premier appel. Aucune clé à saisir.
+
+**PayFit** : PayFit n'a pas de MCP officiel. Le plugin fournit un petit serveur local (`servers/payfit/`), en lecture seule :
+
+```bash
+cp .env.example .env
+# Renseigner PAYFIT_API_KEY (clé API privée créée dans PayFit)
+# ou PAYFIT_ACCESS_TOKEN (jeton OAuth2)
+```
+
+Le fichier `.env` est ignoré par git. Ne jamais mettre de vraie clé dans `.env.example`, qui est versionné.
+
+**Notion, HubSpot** : connecteurs gérés par Vibe, déclarés dans `connectors.json`. Pour activer d'autres connecteurs de votre compte (Gmail, Slack, Google Drive), ajoutez une entrée avec les noms de tools exacts, au format tirets (ex. `notion-search`). Un nom inconnu produit un simple avertissement.
+
+## Sécurité
+
+- **Lecture seule par défaut.** Les données bancaires, comptables et de paie sont lues, jamais modifiées.
+- **Garde-fou automatique.** Un hook (`scripts/guard.py`) bloque toute action irréversible sur Qonto, Pennylane, PayFit ou Silae (virement, paiement, suppression, révocation), quel que soit le mode d'approbation. Les envois (factures, emails) déclenchent un rappel de validation.
+- **Brouillons uniquement.** Les relances et messages de prospection sont préparés en brouillon, jamais envoyés automatiquement.
+- **Aucun secret en clair.** Authentification par OAuth ou par variables d'environnement locales.
+- **Données de paie** affichées uniquement dans la conversation, jamais copiées dans un fichier ou un email.
+
+## Structure du dépôt
 
 ```
 gestion-entreprise/
-├── plugin.json                     # manifeste Agent Plugins 1.0 (natif Vibe)
-├── .claude-plugin/plugin.json      # marker compatibilite Claude Code
-├── mcp.json                        # MCP distants officiels (Qonto, Pennylane)
-├── connectors.json                 # connecteurs geres Vibe declares
-├── skills/                         # une skill par domaine, invoquables en /gestion-entreprise:<skill>
-│   ├── smb-router/                 # routeur en langage naturel (point d'entree)
-│   ├── cloture-mensuelle/          # rapprochement Qonto/Pennylane, recap chiffre, checklist
-│   ├── relance-factures/           # creances Pennylane, relances en brouillon email
-│   ├── suivi-tresorerie/          # prevision 30/60/90 jours, alertes de seuil
-│   ├── prospection-commerciale/    # cible, prospects, sequences en brouillons
-│   └── prep-paie/                  # lecture PayFit/Silae, recap a valider (priorite 5)
-├── servers/                        # wrappers MCP stdio pour les API sans MCP officiel
-│   └── payfit/                     # preuve du pattern (API partenaire PayFit, read-only)
-├── scripts/                        # guard.py, appele par les hooks pre_tool
-└── ai.mistral.vibe/
-    ├── hooks.toml                  # garde-fous pre_tool sur actions irreversibles
-    ├── knowledge/                  # reglementation-fr (TVA/URSSAF 2026), donnees-sensibles
-    └── agents/                     # sous-agents : comptable, paie, commercial
+├── plugin.json                  # manifeste Agent Plugins 1.0 (lu par Vibe)
+├── .claude-plugin/plugin.json   # manifeste minimal pour Claude Code
+├── mcp.json                     # serveurs MCP : Qonto, Pennylane (distants), PayFit (local)
+├── connectors.json              # connecteurs gérés par Vibe (Notion, HubSpot)
+├── .env.example                 # variables à renseigner pour les serveurs locaux
+├── skills/                      # un dossier par workflow
+│   ├── smb-router/              # point d'entrée : comprend la demande et oriente
+│   ├── cloture-mensuelle/
+│   ├── relance-factures/
+│   ├── suivi-tresorerie/
+│   ├── prospection-commerciale/
+│   └── prep-paie/
+├── servers/                     # serveurs MCP locaux pour les logiciels sans MCP officiel
+│   └── payfit/
+├── scripts/guard.py             # garde-fou appelé par les hooks
+└── ai.mistral.vibe/             # extensions propres à Vibe
+    ├── hooks.toml               # déclenchement du garde-fou avant chaque appel d'outil
+    ├── agents/                  # sous-agents : comptable, paie, commercial
+    └── knowledge/               # réglementation FR 2026, règles sur les données sensibles
 ```
 
-## Connecteurs transverse (hors MCP)
+## Étendre à d'autres logiciels
 
-`connectors.json` declare les connecteurs geres Vibe utiles aux workflows (notion, hubspot). Quand un compte active d'autres connecteurs (gmail, slack, google_drive_mcp), ajouter leurs entrees avec les noms de tools exacts du compte (format tirets, ex. `notion-search`) : les noms inconnus ne sont qu'un avertissement non fatal.
+Cegid, Sage, EBP, Lucca ou Silae n'ont pas de MCP public. Le serveur `servers/payfit/server.py` sert de modèle : un fichier Python sans dépendance, en lecture seule, qui lit ses identifiants dans l'environnement. Voir `servers/README.md`.
 
-## Regles de securite
+## Limites actuelles
 
-- Donnees bancaires et comptables sensibles : OAuth avec scopes minimaux, jamais de credentials en clair dans les prompts ou le repo.
-- Aucune action irreversible (virement, envoi de mail client, ecriture comptable) sans validation humaine, appliquee par hooks `pre_tool`.
+- Version 0.1 (MVP), segment prioritaire : freelance et micro-entreprise.
+- Le serveur Silae n'est pas encore écrit.
+- Facturation électronique (réforme 2026-2027) hors périmètre de cette version.
+- Les taux et seuils (TVA, URSSAF) sont ceux de 2026 : à vérifier sur les sources officielles avant toute déclaration. Le plugin aide à préparer, il ne remplace pas un expert-comptable.
+- Claude Code : seules les skills sont réutilisables en l'état. Les hooks, sous-agents et la configuration MCP sont spécifiques à Vibe.
 
 ## Licence
 

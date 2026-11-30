@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "gestion-entreprise",
   "version": "0.1.0",
-  "description": "Harnais agentique pour PME, startups et freelances en France : cloture mensuelle, relance factures, suivi de tresorerie, prospection commerciale. Connecteurs Qonto et Pennylane (MCP officiels) et wrappers API pour la paie et la RH.",
+  "description": "Harnais agentique pour PME, startups et freelances en France : clôture mensuelle, relance factures, suivi de trésorerie, prospection commerciale. Connecteurs Qonto et Pennylane (MCP officiels) et wrappers API pour la paie et la RH.",
   "author": {
     "name": "Julien Kilo",
     "url": "https://julienkilo.com"

@@ -2,14 +2,14 @@
 """Wrapper MCP stdio read-only pour l'API PayFit (partner-api.payfit.com).
 
 PayFit n'expose pas de MCP officiel : ce serveur est la preuve du pattern
-"wrapper stdio maison" applicable a toute API-only (Silae, Lucca, Cegid...).
+"wrapper stdio maison" applicable à toute API-only (Silae, Lucca, Cegid...).
 
-Auth : cle API privee PayFit (Bearer) dans la variable d'environnement
+Auth : clé API privée PayFit (Bearer) dans la variable d'environnement
 PAYFIT_API_KEY, ou jeton OAuth2 dans PAYFIT_ACCESS_TOKEN.
-Base API configurable via PAYFIT_API_BASE (defaut https://partner-api.payfit.com).
+Base API configurable via PAYFIT_API_BASE (défaut https://partner-api.payfit.com).
 
 Protocole : JSON-RPC 2.0, un message par ligne sur stdin/stdout (MCP stdio).
-Lecture seule : aucun tool d'ecriture n'est expose.
+Lecture seule : aucun tool d'écriture n'est exposé.
 """
 import json
 import os
@@ -23,12 +23,12 @@ ACCESS_TOKEN = os.environ.get("PAYFIT_ACCESS_TOKEN", "")
 TOOLS = [
     {
         "name": "list_employees",
-        "description": "Liste les collaborateurs (salaries) de l'entreprise, lecture seule.",
+        "description": "Liste les collaborateurs (salariés) de l'entreprise, lecture seule.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
         "name": "get_company_info",
-        "description": "Informations de l'entreprise connectee, lecture seule.",
+        "description": "Informations de l'entreprise connectée, lecture seule.",
         "inputSchema": {"type": "object", "properties": {}},
     },
 ]
@@ -38,7 +38,7 @@ def auth_headers():
     token = ACCESS_TOKEN or API_KEY
     if not token:
         raise RuntimeError(
-            "PAYFIT_API_KEY ou PAYFIT_ACCESS_TOKEN manquant : generer une cle API privee "
+            "PAYFIT_API_KEY ou PAYFIT_ACCESS_TOKEN manquant : générer une clé API privée "
             "dans PayFit (developers.payfit.io) et l'exporter dans l'environnement."
         )
     return {"Authorization": f"Bearer {token}", "Accept": "application/json"}
@@ -72,6 +72,7 @@ def main():
         try:
             req = json.loads(line)
         except json.JSONDecodeError:
+            send({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
             continue
         method = req.get("method")
         rid = req.get("id")
@@ -91,10 +92,9 @@ def main():
         elif method == "tools/list":
             send({"jsonrpc": "2.0", "id": rid, "result": {"tools": TOOLS}})
         elif method == "tools/call":
-            name = req["params"]["name"]
-            args = req["params"].get("arguments") or {}
+            params = req.get("params") or {}
             try:
-                result = call_tool(name, args)
+                result = call_tool(params.get("name"), params.get("arguments") or {})
                 send({
                     "jsonrpc": "2.0", "id": rid,
                     "result": {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False, indent=2)}]},

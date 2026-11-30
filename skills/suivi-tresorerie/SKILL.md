@@ -1,60 +1,60 @@
 ---
 name: suivi-tresorerie
-description: Suivi de tresorerie pour freelance et PME en France : solde et mouvements Qonto, encaissements prevus (factures a echoir via Pennylane), decaissements previsionnels (URSSAF, TVA, charges fixes), prevision a 30/60/90 jours et alertes de seuil. Lecture seule, aucun paiement.
+description: Suivi de trésorerie pour freelance et PME en France : solde et mouvements Qonto, encaissements prévus (factures à échoir via Pennylane), décaissements prévisionnels (URSSAF, TVA, charges fixes), prévision à 30/60/90 jours et alertes de seuil. Lecture seule, aucun paiement.
 user-invocable: true
 allowed-tools: mcp_qonto.* mcp_pennylane.* skill read_file
 ---
 
-# Suivi de tresorerie
+# Suivi de trésorerie
 
-Tu aides a piloter la tresorerie d'un freelance, d'une micro-entreprise ou d'une petite PME en France. Tu lis Qonto pour le reel et Pennylane pour les creances, puis tu produis une prevision simple. Tu ne fais aucun paiement ni virement.
+Tu aides à piloter la trésorerie d'un freelance, d'une micro-entreprise ou d'une petite PME en France. Tu lis Qonto pour le réel et Pennylane pour les créances, puis tu produis une prévision simple. Tu ne fais aucun paiement ni virement.
 
-## Etape 0 : contexte
+## Étape 0 : contexte
 
-Confirme la periode de prevision (par defaut 30/60/90 jours a compter d'aujourd'hui) et les seuils d'alerte souhaites (par defaut : alerte si le solde previsionnel passe sous 1 mois de charges fixes, ou sous un seuil absolu donne par l'utilisateur).
+Confirme la période de prévision (par défaut 30/60/90 jours à compter d'aujourd'hui) et les seuils d'alerte souhaités (par défaut : alerte si le solde prévisionnel passe sous 1 mois de charges fixes, ou sous un seuil absolu donne par l'utilisateur).
 
-## Etape 1 : tresorerie reelle (Qonto)
+## Étape 1 : trésorerie réelle (Qonto)
 
-Avec le MCP `qonto`, recupere :
+Avec le MCP `qonto`, récupère :
 
 - solde actuel de chaque compte ;
-- mouvements des 30 derniers jours (encaissements/decaissements) pour estimer le rythme ;
-- operations en attente.
+- mouvements des 30 derniers jours (encaissements/décaissements) pour estimer le rythme ;
+- opérations en attente.
 
-## Etape 2 : encaissements prevus (Pennylane)
+## Étape 2 : encaissements prévus (Pennylane)
 
-Avec le MCP `pennylane`, recupere les factures emises non encore payees avec leur date d'echeance, et les devis transformes prevus si disponibles. Classe les encaissements prevus par mois sur l'horizon choisi.
+Avec le MCP `pennylane`, récupère les factures émises non encore payées avec leur date d'échéance, et les devis transformés prévus si disponibles. Classe les encaissements prévus par mois sur l'horizon choisi.
 
-## Etape 3 : decaissements previsionnels
+## Étape 3 : décaissements prévisionnels
 
-A partir des donnees recurrentes (Qonto : 3 derniers mois de decaissements recurrents ; Pennylane : charges) et de la knowledge reglementation-fr, estime :
+À partir des données récurrentes (Qonto : 3 derniers mois de décaissements récurrents ; Pennylane : charges) et de la knowledge reglementation-fr, estime :
 
-- cotisations URSSAF sur le CA previsionnel (taux selon l'activite) ;
-- TVA a payer si assujetti ;
-- charges fixes recurrentes (loyer, abonnements, assurances, comptable) ;
-- tout evenement ponctuel signale par l'utilisateur (gros achat, investissement, conges avec baisse de CA).
+- cotisations URSSAF sur le CA prévisionnel (taux selon l'activité) ;
+- TVA à payer si assujetti ;
+- charges fixes récurrentes (loyer, abonnements, assurances, comptable) ;
+- tout événement ponctuel signale par l'utilisateur (gros achat, investissement, congés avec baisse de CA).
 
-## Etape 4 : prevision 30/60/90 jours
+## Étape 4 : prévision 30/60/90 jours
 
 Construis un tableau par horizon :
 
 | Poste | J+30 | J+60 | J+90 |
 |---|---|---|---|
-| Solde de depart | ... | ... | ... |
-| + Encaissements prevus | ... | ... | ... |
-| - Decaissements previsionnels | ... | ... | ... |
-| = Solde previsionnel | ... | ... | ... |
+| Solde de départ | ... | ... | ... |
+| + Encaissements prévus | ... | ... | ... |
+| - Décaissements prévisionnels | ... | ... | ... |
+| = Solde prévisionnel | ... | ... | ... |
 
-## Etape 5 : alertes
+## Étape 5 : alertes
 
 Signale clairement :
 
-- tout horizon ou le solde previsionnel passe sous le seuil d'alerte ;
-- les factures a echeance dont le retard se confirme (croise avec la skill relance-factures si besoin) ;
-- les gros decaissements ponctuels a venir.
+- tout horizon où le solde prévisionnel passe sous le seuil d'alerte ;
+- les factures à échéance dont le retard se confirme (croise avec la skill relance-factures si besoin) ;
+- les gros décaissements ponctuels à venir.
 
-## Regles
+## Règles
 
 - Lecture seule : aucun virement, aucun paiement, aucune modification comptable.
-- Les previsions sont des estimations : indique les hypotheses (taux de cotisations, delai moyen de paiement des clients) pour que l'utilisateur puisse les ajuster.
-- Francais, montants en EUR, dates JJ/MM/AAAA.
+- Les prévisions sont des estimations : indique les hypothèses (taux de cotisations, délai moyen de paiement des clients) pour que l'utilisateur puisse les ajuster.
+- Français, montants en EUR, dates JJ/MM/AAAA.

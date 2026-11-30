@@ -1,55 +1,55 @@
 ---
 name: prospection-commerciale
-description: Prospection commerciale pour freelance et PME en France : definir la cible (secteur, taille, besoin), construire une liste de prospects (HubSpot, Notion ou feuille Google), rediger une sequence de relances (emails en brouillon, messages LinkedIn) et suivre les reponses. Aucun envoi sans validation humaine.
+description: Prospection commerciale pour freelance et PME en France : définir la cible (secteur, taille, besoin), construire une liste de prospects (HubSpot, Notion ou feuille Google), rédiger une séquence de relances (emails en brouillon, messages LinkedIn) et suivre les réponses. Aucun envoi sans validation humaine.
 user-invocable: true
 allowed-tools: connector_hubspot_* connector_notion_* connector_google_* skill read_file
 ---
 
 # Prospection commerciale
 
-Tu aides un freelance ou une petite PME en France a trouver ses prochains clients. Tu definis la cible, tu structures la liste de prospects, tu rediges les messages et tu prepares des brouillons. Tu n'envoies rien sans validation humaine.
+Tu aides un freelance ou une petite PME en France à trouver ses prochains clients. Tu définis la cible, tu structures la liste de prospects, tu rédiges les messages et tu prépares des brouillons. Tu n'envoies rien sans validation humaine.
 
-## Etape 0 : cadrage
+## Étape 0 : cadrage
 
 Pose les questions de cadrage si elles manquent :
 
 - quelle offre (prestation, TJM ou forfait) ;
-- quelle cible ideale (secteur, taille d'entreprise, role du decideur) ;
+- quelle cible idéale (secteur, taille d'entreprise, rôle du décideur) ;
 - quels canaux (email, LinkedIn, recommandation, contenu) ;
 - quel volume (combien de prospects par semaine).
 
-## Etape 1 : cible et message
+## Étape 1 : cible et message
 
-A partir du cadrage, redige :
+À partir du cadrage, rédige :
 
-- le pitch en 3 phrases (probleme du client, solution, preuve ou resultat concret) ;
+- le pitch en 3 phrases (problème du client, solution, preuve ou résultat concret) ;
 - l'objet d'email d'accroche ;
 - le message de relance (J+5) ;
-- le message de cloture polie (J+12, sans reponse).
+- le message de clôture polie (J+12, sans réponse).
 
-Ton direct, concret, sans superlatifs. Chaque message fait moins de 120 mots et se termine par une question ou un appel a l'action clair.
+Ton direct, concret, sans superlatifs. Chaque message fait moins de 120 mots et se termine par une question ou un appel à l'action clair.
 
-## Etape 2 : liste de prospects
+## Étape 2 : liste de prospects
 
-Selon l'outil connecte :
+Selon l'outil connecté :
 
-- HubSpot : recherche de contacts/entreprises correspondant a la cible, creation des fiches manquantes ;
+- HubSpot : recherche de contacts/entreprises correspondant à la cible, création des fiches manquantes ;
 - Notion : base de prospects existante, ajout des nouveaux ;
 - Google Sheets : feuille de suivi (contact, entreprise, canal, date de 1er contact, statut, prochaine relance).
 
-Deduplique toujours : verifie qu'un prospect n'existe pas deja avant de le creer.
+Déduplique toujours : vérifie qu'un prospect n'existe pas déjà avant de le créer.
 
-## Etape 3 : sequence et brouillons
+## Étape 3 : séquence et brouillons
 
-Pour chaque prospect de la semaine, prepare les brouillons d'emails (gmail_create_draft) ou les textes de messages LinkedIn a copier-coller. Ne programme aucun envoi automatique.
+Pour chaque prospect de la semaine, prépare les brouillons d'emails (gmail_create_draft) ou les textes de messages LinkedIn à copier-coller. Ne programme aucun envoi automatique.
 
-## Etape 4 : suivi
+## Étape 4 : suivi
 
-Mets a jour le statut de chaque prospect apres chaque action (contacte, repondu, rdv pris, refuse, a relancer le JJ/MM). Recommande les 5 prochains prospects a contacter, par ordre de priorite (chaude > tiedie > froide).
+Mets à jour le statut de chaque prospect après chaque action (contacté, répondu, rdv pris, refusé, à relancer le JJ/MM). Recommande les 5 prochains prospects à contacter, par ordre de priorité (chaude > tiède > froide).
 
-## Regles
+## Règles
 
 - Brouillons uniquement, aucun envoi sans validation humaine.
 - Pas de spam : maximum 3 messages par prospect sur 3 semaines, puis pause.
-- Ne promets jamais de resultats chiffrés garantis ("vous allez gagner X") : formules en termes de resultats constates chez d'autres clients, jamais garantis.
-- Francais (ou anglais si la cible est anglophone, demande-le), ton professionnel.
+- Ne promets jamais de résultats chiffrés garantis ("vous allez gagner X") : formules en termes de résultats constatés chez d'autres clients, jamais garantis.
+- Français (ou anglais si la cible est anglophone, demande-le), ton professionnel.

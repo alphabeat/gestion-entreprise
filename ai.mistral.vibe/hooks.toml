@@ -1,7 +1,7 @@
 # Garde-fous du harnais gestion-entreprise.
 # Les hooks pre_tool lisent le payload JSON sur stdin (voir scripts/guard.py).
-# En cas d'echec du script, strict = true bloque l'appel (fail closed) pour le
-# garde-fou irreversible ; le rappel d'envoi est non strict (fail open).
+# En cas d'échec du script, strict = true bloque l'appel (fail closed) pour le
+# garde-fou irréversible ; le rappel d'envoi est non strict (fail open).
 
 [[hooks]]
 name = "garde-fous-irrevocables"
@@ -9,12 +9,12 @@ type = "pre_tool"
 match = "re:^mcp_(qonto|pennylane|payfit|silae)\\..*"
 strict = true
 command = "python3 scripts/guard.py"
-description = "Bloque virements, paiements et suppressions via les connecteurs metier du harnais, quel que soit le mode d'approbation."
+description = "Bloque virements, paiements et suppressions via les connecteurs métier du harnais, quel que soit le mode d'approbation."
 
 [[hooks]]
 name = "rappel-validation-envois"
 type = "pre_tool"
-match = "re:^mcp_(qonto|pennylane|payfit|silae)\\..*(send|issue|publish).*|re:.*(gmail|google).*(send).*"
+match = "re:.*(gmail|google).*send.*"
 strict = false
 command = "python3 scripts/guard.py"
-description = "Rappelle la validation humaine requise sur les envois (factures, emails clients)."
+description = "Rappelle la validation humaine requise avant tout envoi d'email. Les envois via les connecteurs métier (factures) sont déjà couverts par le hook précédent."
