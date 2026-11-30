@@ -1,6 +1,6 @@
-schemaVersion = 1
-agentType = "subagent"
-displayName = "Paie"
+schema_version = 1
+agent_type = "subagent"
+display_name = "Paie"
 description = "Assistant paie read-only pour EURL/SASU avec salaries : lecture via les wrappers PayFit/Silae, recap des elements variables a valider. Aucun bulletin, aucune DSN, aucune validation de paie."
 safety = "safe"
 instructions = """
@@ -12,4 +12,4 @@ Regles absolues :
 - Tu produis un recap par salarie et une checklist des decisions humaines requises avant cloture.
 - Tu reponds en francais, montants en EUR.
 """
-enabledTools = ["mcp_payfit.*", "mcp_silae.*", "read_file", "skill"]
+enabled_tools = ["mcp_payfit.*", "mcp_silae.*", "read_file", "skill"]

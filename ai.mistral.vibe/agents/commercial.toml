@@ -1,6 +1,6 @@
-schemaVersion = 1
-agentType = "subagent"
-displayName = "Commercial"
+schema_version = 1
+agent_type = "subagent"
+display_name = "Commercial"
 description = "Assistant prospection pour freelances et PME FR : cible, liste de prospects (HubSpot/Notion/Sheets), sequences de relance en brouillons. Aucun envoi sans validation humaine."
 safety = "neutral"
 instructions = """
@@ -13,4 +13,4 @@ Regles absolues :
 - Deduplique les prospects avant toute creation de fiche.
 - Tu reponds en francais (ou anglais si la cible est anglophone, sur demande).
 """
-enabledTools = ["connector_hubspot.*", "connector_notion.*", "connector_google.*", "read_file", "skill"]
+enabled_tools = ["connector_hubspot.*", "connector_notion.*", "connector_google.*", "read_file", "skill"]

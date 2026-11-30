@@ -48,6 +48,10 @@ gestion-entreprise/
     └── agents/                     # sous-agents : comptable, paie, commercial
 ```
 
+## Connecteurs transverse (hors MCP)
+
+`connectors.json` declare les connecteurs geres Vibe utiles aux workflows (notion, hubspot). Quand un compte active d'autres connecteurs (gmail, slack, google_drive_mcp), ajouter leurs entrees avec les noms de tools exacts du compte (format tirets, ex. `notion-search`) : les noms inconnus ne sont qu'un avertissement non fatal.
+
 ## Regles de securite
 
 - Donnees bancaires et comptables sensibles : OAuth avec scopes minimaux, jamais de credentials en clair dans les prompts ou le repo.
