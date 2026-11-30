@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "qonto": {
+      "type": "http",
+      "url": "https://mcp.qonto.com/mcp"
+    },
+    "pennylane": {
+      "type": "http",
+      "url": "https://mcp.pennylane.com/mcp"
+    },
+    "payfit": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/servers/payfit/server.py"
+      ],
+      "env": {
+        "PAYFIT_API_KEY": "${PAYFIT_API_KEY:-}",
+        "PAYFIT_ACCESS_TOKEN": "${PAYFIT_ACCESS_TOKEN:-}",
+        "PAYFIT_COMPANY_ID": "${PAYFIT_COMPANY_ID:-}"
+      }
+    }
+  }
+}

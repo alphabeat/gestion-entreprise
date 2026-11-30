@@ -2,7 +2,6 @@
 name: cloture-mensuelle
 description: Clôture mensuelle pour freelance, micro-entreprise et petite PME en France : rapprochement bancaire Qonto, lecture de la comptabilité Pennylane (balance, TVA, factures du mois), récap chiffré (CA encaissé, TVA, cotisations URSSAF, solde) et checklist des déclarations à venir. Aucune écriture ni paiement n'est effectué sans validation humaine.
 user-invocable: true
-allowed-tools: mcp_qonto.* mcp_pennylane.* skill read_file
 ---
 
 # Clôture mensuelle

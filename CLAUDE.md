@@ -1,56 +1,68 @@
 # CLAUDE.md
 
-Plugin agentique `gestion-entreprise` : workflows de gestion (clôture mensuelle, relances, trésorerie, prospection, paie) pour freelances, micro-entreprises et petites PME en France. Cible principale : Mistral Vibe (manifeste Agent Plugins 1.0). Compatibilité Claude Code partielle (voir plus bas).
+Plugin agentique `gestion-entreprise` : workflows de gestion (clôture mensuelle, relances, trésorerie, prospection, paie) pour freelances, micro-entreprises et petites PME en France. Adaptation française du plugin Small Business d'Anthropic (correspondance dans `docs/correspondance-small-business.md`). Cible principale : Mistral Vibe (Agent Plugins 1.0), compatible Claude Code.
 
 Pas de build, pas de dépendances : du Markdown, du JSON/TOML et deux scripts Python stdlib.
 
 ## Carte du dépôt
 
-- `plugin.json` : manifeste Agent Plugins 1.0 (source de vérité). `.claude-plugin/plugin.json` en est une copie réduite : garder `name`, `version` et `description` synchronisés.
-- `skills/<nom>/SKILL.md` : une skill par workflow. `smb-router` est le point d'entrée, il charge les autres.
-- `ai.mistral.vibe/` : extensions propres à Vibe (sous-agents, hooks, knowledge).
-- `mcp.json` : MCP distants officiels (Qonto, Pennylane) et wrappers stdio locaux (`servers/`).
-- `connectors.json` : connecteurs gérés par Vibe (Notion, HubSpot), noms de tools au format tirets.
-- `scripts/guard.py` : garde-fou appelé par les hooks `pre_tool`.
+| Rôle | Vibe | Claude Code |
+|---|---|---|
+| Manifeste | `plugin.json` (source de vérité) | `.claude-plugin/plugin.json` |
+| Serveurs MCP | `mcp.json` (`${PLUGIN_ROOT}`) | `.mcp.json` (`${CLAUDE_PLUGIN_ROOT}`) |
+| Garde-fous | `ai.mistral.vibe/hooks.toml` | `hooks/hooks.json` |
+| Skills | `skills/` (communes) | `skills/` (communes) |
+| Sous-agents, knowledge | `ai.mistral.vibe/agents/`, `ai.mistral.vibe/knowledge/` | non chargés |
+| Connecteurs gérés | `connectors.json` | connecteurs du compte Claude |
+
+Vibe détecte le format natif grâce au `$schema` de `plugin.json` et ignore alors `.claude-plugin/`, `.mcp.json` et `hooks/`. Garder `name`, `version` et `description` synchronisés entre les deux manifestes, et les serveurs synchronisés entre `mcp.json` et `.mcp.json`.
 
 ## Règles du projet (non négociables)
 
-- **Lecture seule par défaut.** Aucun tool, skill ou agent ne fait de virement, paiement, suppression, envoi d'email, validation d'écriture, bulletin ou DSN. Les envois passent par des brouillons validés par un humain.
-- **Aucun secret dans le dépôt.** Credentials uniquement par OAuth (MCP distants) ou variables d'environnement (`.env` local, ignoré par git). Toute nouvelle variable va dans `.env.example`, vide.
-- **Wrappers `servers/`** : Python stdlib uniquement, lecture seule, démarrage possible sans credentials (erreur explicite à l'appel, jamais de crash).
-- **Chiffres réglementaires** (taux, seuils, PASS) : uniquement dans `ai.mistral.vibe/knowledge/reglementation-fr/`, avec la source officielle. Les skills y renvoient au lieu de dupliquer, sauf rappel bref.
-- **Langue** : tout le contenu est en français. Toujours écrire avec les accents, sauf dans les identifiants (noms de skills, de dossiers, de hooks, clés JSON/TOML, `keywords`). Pas de tiret cadratin.
+- **Lecture seule par défaut.** Aucun outil, skill ou agent ne fait de virement, paiement, suppression, envoi d'email, validation d'écriture, bulletin ou DSN. Les envois passent par des brouillons validés par un humain.
+- **Aucun secret dans le dépôt.** OAuth pour les MCP distants, variables d'environnement ou fichier `$PLUGIN_DATA/<serveur>.env` pour les serveurs locaux. Toute nouvelle variable va dans `.env.example`, vide.
+- **Serveurs `servers/`** : Python stdlib, lecture seule, démarrage sans identifiants (erreur explicite à l'appel), champs personnels inutiles retirés des réponses.
+- **Chiffres réglementaires** (taux, seuils, PASS) : uniquement dans `ai.mistral.vibe/knowledge/reglementation-fr/`, avec la source officielle.
+- **Langue** : tout le contenu est en français, avec les accents, sauf dans les identifiants (noms de skills, de dossiers, de hooks, clés JSON/TOML, `keywords`). Pas de tiret cadratin.
 
-## Conventions de nommage des tools (Vibe)
+## Noms d'outils (vérifiés dans le code source de Vibe, novembre 2026)
 
-- MCP : `mcp_<serveur>.<tool>` (ex. `mcp_qonto.list_transactions`). Les regex de `hooks.toml` et de `guard.py` reposent sur ce format.
-- Connecteurs gérés : la notation est aujourd'hui incohérente (`connector_hubspot.*` dans les agents, `connector_hubspot_*` dans les skills). À trancher avec la doc Vibe avant d'en ajouter.
+| Origine | Vibe (payload des hooks, `enabled_tools`) | Claude Code |
+|---|---|---|
+| Serveur MCP du plugin | `plugin_gestionEntreprise_<serveur>.<outil>` | `mcp__plugin_gestion-entreprise_<serveur>__<outil>` |
+| Serveur MCP configuré par l'utilisateur | `mcp_<serveur>.<outil>` | `mcp__<serveur>__<outil>` |
+| Connecteur | `connector_<alias>.<outil>` (alias du compte, casse variable) | `mcp__claude_ai_<Nom>__<outil>` |
+
+- `gestionEntreprise` vient de `toolNamespace` dans `plugin.json`. Le changer casse les hooks et les agents.
+- Les skills s'appellent `gestion-entreprise:<skill>` dans les deux hôtes.
+- Les `match` Vibe sont des globs ou des regex `re:` (correspondance complète, insensible à la casse). Les `matcher` Claude sont des regex JavaScript non ancrées et sensibles à la casse.
+- Pas de `allowed-tools` dans les skills : Vibe ne l'applique pas et les noms diffèrent entre les hôtes.
 
 ## Ajouter un élément
 
-- **Skill** : `skills/<nom>/SKILL.md` avec frontmatter `name`, `description`, `user-invocable`, `allowed-tools` (liste séparée par des espaces). L'ajouter au tableau de `smb-router` et à la structure du README.
-- **Wrapper API** : copier `servers/payfit/server.py`, déclarer le serveur dans `mcp.json` avec `${PLUGIN_ROOT}`, ajouter le serveur aux regex `SERVEURS_METIER` (`guard.py`) et `match` (`hooks.toml`).
-- **Tool d'écriture sur un serveur métier** : interdit sans décision explicite du mainteneur. `guard.py` bloque tout nom d'action qui ne commence pas par un verbe de lecture et contient `transfer`, `payment`, `delete`, `archive`, etc.
+- **Skill** : `skills/<nom>/SKILL.md` avec frontmatter `name` (identique au dossier), `description`, `user-invocable`. L'ajouter au tableau de `smb-router`, au README et à la correspondance Small Business.
+- **Serveur local** : copier `servers/payfit/server.py`, déclarer le serveur dans `mcp.json` et `.mcp.json`, ajouter son nom aux regex de `scripts/guard.py`, `ai.mistral.vibe/hooks.toml` et `hooks/hooks.json`.
+- **Outil d'écriture sur un serveur métier** : interdit sans décision explicite du mainteneur.
 
 ## Vérifier
 
 ```bash
-# JSON et TOML valides
-for f in plugin.json .claude-plugin/plugin.json mcp.json connectors.json; do python3 -m json.tool "$f" >/dev/null && echo "$f ok"; done
+# Manifestes et configs valides, compatibilité Claude Code
+for f in plugin.json .claude-plugin/plugin.json mcp.json .mcp.json connectors.json hooks/hooks.json; do python3 -m json.tool "$f" >/dev/null && echo "$f ok"; done
 python3 -c "import tomllib,glob;[tomllib.load(open(f,'rb')) for f in glob.glob('ai.mistral.vibe/**/*.toml',recursive=True)];print('toml ok')"
+claude plugin validate .
 
-# Garde-fou : la lecture passe (sortie vide), l'irréversible est refusé
-echo '{"tool_name":"mcp_qonto.list_transfers"}' | python3 scripts/guard.py
-echo '{"tool_name":"mcp_qonto.create_transfer"}' | python3 scripts/guard.py
+# Garde-fou : la lecture passe (sortie vide), l'irréversible est refusé, dans les deux formats
+echo '{"tool_name":"plugin_gestionEntreprise_qonto.list_transfers","hook_event_name":"pre_tool"}' | python3 scripts/guard.py
+echo '{"tool_name":"plugin_gestionEntreprise_qonto.create_transfer","hook_event_name":"pre_tool"}' | python3 scripts/guard.py
+echo '{"tool_name":"mcp__plugin_gestion-entreprise_qonto__create_transfer","hook_event_name":"PreToolUse"}' | python3 scripts/guard.py
 
-# Wrapper PayFit : répond sans credentials, ne plante pas
+# Serveur PayFit : répond sans identifiants, ne plante pas
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 servers/payfit/server.py
 ```
 
-## Points ouverts (non vérifiés)
+## Points encore à vérifier sur un vrai compte
 
-- Clé du payload hook lue par `guard.py` (`tool_name`) et résolution du chemin `scripts/guard.py` dans `hooks.toml` (relatif au cwd, contrairement à `${PLUGIN_ROOT}` dans `mcp.json`) : à confirmer avec la doc Vibe.
-- Endpoints PayFit (`/collaborators`, `/company`) : l'API partenaire semble attendre `/companies/{companyId}/...`. À confirmer avant le premier test réel.
-- `mcp_silae.*` est référencé par la skill `prep-paie` et l'agent `paie`, mais aucun serveur Silae n'existe encore.
-- Le connecteur Google (brouillons Gmail) est utilisé par plusieurs skills mais absent de `connectors.json`.
-- Claude Code : seules les skills sont réutilisables. Claude attend `.mcp.json` et `${CLAUDE_PLUGIN_ROOT}`, ignore `ai.mistral.vibe/` et utilise un autre nommage de tools dans `allowed-tools`.
+- Alias des connecteurs Vibe (`notion`, `hubspot`, `gmail` dans `connectors.json`) et noms de leurs outils : non documentés, à lire dans `/plugins`.
+- Serveur PayFit avec une vraie clé (testé contre une API simulée uniquement).
+- Chemin exact de `PLUGIN_DATA` sous Vibe (donné par le message d'erreur du serveur PayFit).

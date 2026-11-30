@@ -2,7 +2,6 @@
 name: relance-factures
 description: Relance des factures clients impayées en France : liste les créances via Pennylane, trie par ancienneté et montant, rédige des relances sobres avec les coordonnées de paiement, et prépare des brouillons d'emails. Aucun envoi n'est effectué sans validation humaine explicite.
 user-invocable: true
-allowed-tools: mcp_pennylane.* mcp_qonto.* connector_google_* skill read_file
 ---
 
 # Relance factures
@@ -41,7 +40,7 @@ Niveaux de relance proposes :
 
 ## Étape 4 : préparer les brouillons (pas d'envoi)
 
-Avec le connecteur google, prépare chaque relance en brouillon d'email (gmail_create_draft), pas en envoi. Ne demande jamais l'envoi direct.
+Avec le connecteur Gmail, prépare chaque relance en brouillon d'email, pas en envoi. Sans Gmail connecté, donne le texte de chaque relance à copier-coller. Ne demande jamais l'envoi direct.
 
 ## Étape 5 : récap
 

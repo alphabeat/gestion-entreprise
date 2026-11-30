@@ -2,7 +2,6 @@
 name: smb-router
 description: Routeur en langage naturel du harnais Gestion Entreprise FR. Point d'entrée unique : il analyse la demande de l'utilisateur (clôture mensuelle, relance factures, trésorerie, prospection, paie) et oriente vers la skill pilote adéquate ou pose les questions de cadrage manquantes.
 user-invocable: true
-allowed-tools: skill
 ---
 
 # Routeur Gestion Entreprise FR
@@ -19,7 +18,7 @@ Classes la demande dans l'un de ces domaines :
 | Relance factures clients impayées | `gestion-entreprise:relance-factures` | 2 |
 | Suivi de trésorerie (Qonto, prévisions) | `gestion-entreprise:suivi-tresorerie` | 3 |
 | Prospection commerciale | `gestion-entreprise:prospection-commerciale` | 4 |
-| Préparation paie (PayFit/Silae, EURL/SASU avec salariés) | `gestion-entreprise:prep-paie` | 5 |
+| Préparation paie (PayFit, EURL/SASU avec salariés) | `gestion-entreprise:prep-paie` | 5 |
 
 ## Étape 2 : vérifier le contexte
 

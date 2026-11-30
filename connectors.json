@@ -8,6 +8,10 @@
     {
       "id": "hubspot",
       "tools": ["hubspot-search-crm", "hubspot-create-contact", "hubspot-list-deals"]
+    },
+    {
+      "id": "gmail",
+      "tools": ["create_draft", "search_threads", "get_thread"]
     }
   ]
 }

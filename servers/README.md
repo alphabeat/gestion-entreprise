@@ -1,14 +1,26 @@
-# servers/ : wrappers MCP stdio pour les API sans MCP officiel
+# servers/ : serveurs MCP locaux pour les logiciels sans MCP officiel
 
-Pattern : quand un logiciel français n'expose pas de MCP public (PayFit, Silae, Lucca, Cegid, Sage, EBP), on écrit un petit serveur MCP stdio en Python stdlib, déclaré dans `mcp.json`, qui appelle l'API officielle en lecture seule.
+Quand un logiciel français n'expose pas de MCP public (PayFit, Silae, Lucca, Cegid, Sage, EBP), on écrit un petit serveur MCP stdio en Python sans dépendance, déclaré dans `mcp.json` (Vibe) et `.mcp.json` (Claude Code), qui appelle l'API officielle en lecture seule.
 
-Règles du pattern :
+Règles :
 
-- Lecture seule au MVP : aucun tool d'écriture, aucun envoi, aucun paiement.
-- Credentials uniquement via variables d'environnement (ex. `PAYFIT_API_KEY`), jamais en clair dans le repo. Voir `.env.example`.
-- Le serveur démarre même sans credentials et répond aux appels par une erreur explicite, pour que le plugin charge sans erreur partout.
-- Le même squelette sert pour Silae (`servers/silae/server.py`, à écrire sur le même modèle) et tout autre éditeur API-only.
+- Lecture seule : aucun outil d'écriture, aucun envoi, aucun paiement.
+- Identifiants hors du dépôt. Vibe ne transmet aux serveurs stdio que `PATH`, `HOME`, etc. et les variables déclarées dans `mcp.json` : le serveur lit donc aussi un fichier `<nom>.env` dans `$PLUGIN_DATA`. Claude Code transmet les variables exportées via `.mcp.json`.
+- Le serveur démarre sans identifiants et répond par une erreur explicite qui indique où les enregistrer.
+- Données personnelles minimisées : les champs inutiles au workflow (IBAN, numéro de sécurité sociale, date de naissance, adresse) sont retirés des réponses.
+- Pour un nouveau serveur : ajouter son nom aux regex de `scripts/guard.py`, `ai.mistral.vibe/hooks.toml` et `hooks/hooks.json`.
 
 ## payfit/
 
-Wrapper pour l'API partenaire PayFit (`https://partner-api.payfit.com`), auth Bearer (clé API privée ou jeton OAuth2). Tools exposés : `list_employees`, `get_company_info`.
+API partenaire PayFit (`https://partner-api.payfit.com`, [documentation](https://developers.payfit.io)). Authentification Bearer par clé API privée ou jeton OAuth2. L'identifiant d'entreprise est obtenu par introspection du jeton (`POST https://oauth.payfit.com/introspect`).
+
+| Outil | Endpoint | Scope |
+|---|---|---|
+| `get_company_info` | `GET /companies/{companyId}` | aucun |
+| `list_collaborators` | `GET /companies/{companyId}/collaborators` | `collaborators:read` |
+| `list_contracts` | `GET /companies/{companyId}/contracts` | `contracts:read` |
+| `list_absences` | `GET /companies/{companyId}/absences` | `time:read` |
+| `get_worked_time` | `GET /companies/{companyId}/contracts/time` | `time:read` |
+| `get_payroll_status` | `GET /companies/{companyId}/payroll-status` | aucun |
+
+Les listes sont paginées (50 éléments par page, `nextPageToken`). L'API n'expose pas les éléments variables de paie (primes, heures supplémentaires).

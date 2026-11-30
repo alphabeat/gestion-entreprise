@@ -1,8 +1,7 @@
 ---
 name: prospection-commerciale
-description: Prospection commerciale pour freelance et PME en France : définir la cible (secteur, taille, besoin), construire une liste de prospects (HubSpot, Notion ou feuille Google), rédiger une séquence de relances (emails en brouillon, messages LinkedIn) et suivre les réponses. Aucun envoi sans validation humaine.
+description: Prospection commerciale pour freelance et PME en France : définir la cible (secteur, taille, besoin), construire une liste de prospects (HubSpot, Notion ou tableau CSV), rédiger une séquence de relances (emails en brouillon, messages LinkedIn) et suivre les réponses. Aucun envoi sans validation humaine.
 user-invocable: true
-allowed-tools: connector_hubspot_* connector_notion_* connector_google_* skill read_file
 ---
 
 # Prospection commerciale
@@ -35,13 +34,13 @@ Selon l'outil connecté :
 
 - HubSpot : recherche de contacts/entreprises correspondant à la cible, création des fiches manquantes ;
 - Notion : base de prospects existante, ajout des nouveaux ;
-- Google Sheets : feuille de suivi (contact, entreprise, canal, date de 1er contact, statut, prochaine relance).
+- Sans CRM connecté : tableau de suivi dans la conversation, exportable en CSV (contact, entreprise, canal, date de 1er contact, statut, prochaine relance).
 
 Déduplique toujours : vérifie qu'un prospect n'existe pas déjà avant de le créer.
 
 ## Étape 3 : séquence et brouillons
 
-Pour chaque prospect de la semaine, prépare les brouillons d'emails (gmail_create_draft) ou les textes de messages LinkedIn à copier-coller. Ne programme aucun envoi automatique.
+Pour chaque prospect de la semaine, prépare les brouillons d'emails avec le connecteur Gmail (création de brouillon uniquement) ou les textes de messages LinkedIn à copier-coller. Ne programme aucun envoi automatique.
 
 ## Étape 4 : suivi
 

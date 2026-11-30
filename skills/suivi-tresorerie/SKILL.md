@@ -2,7 +2,6 @@
 name: suivi-tresorerie
 description: Suivi de trésorerie pour freelance et PME en France : solde et mouvements Qonto, encaissements prévus (factures à échoir via Pennylane), décaissements prévisionnels (URSSAF, TVA, charges fixes), prévision à 30/60/90 jours et alertes de seuil. Lecture seule, aucun paiement.
 user-invocable: true
-allowed-tools: mcp_qonto.* mcp_pennylane.* skill read_file
 ---
 
 # Suivi de trésorerie

@@ -1,0 +1,19 @@
+{
+  "description": "Garde-fous gestion-entreprise pour Claude Code (même script que les hooks Vibe).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__plugin_gestion-entreprise_(qonto|pennylane|payfit)__.*",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/guard.py\"" }
+        ]
+      },
+      {
+        "matcher": "^mcp__.*([Gg]mail|[Oo]utlook).*[Ss]end.*",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/guard.py\"" }
+        ]
+      }
+    ]
+  }
+}
