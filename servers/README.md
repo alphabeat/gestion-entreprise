@@ -24,3 +24,15 @@ API partenaire PayFit (`https://partner-api.payfit.com`, [documentation](https:/
 | `get_payroll_status` | `GET /companies/{companyId}/payroll-status` | aucun |
 
 Les listes sont paginées (50 éléments par page, `nextPageToken`). L'API n'expose pas les éléments variables de paie (primes, heures supplémentaires).
+
+## Ajouter un serveur pas à pas
+
+Exemple : un serveur `lucca` en lecture seule.
+
+1. **Vérifier l'API** : documentation officielle, mode d'authentification (clé, OAuth2), endpoints de lecture utiles au workflow, pagination, limites de débit. Noter les champs personnels à retirer.
+2. **Copier le modèle** : `cp -r servers/payfit servers/lucca`, puis adapter dans `server.py` : `API_BASE`, les variables `LUCCA_*` lues par `charger_config()` (fichier `~/.config/gestion-entreprise/lucca.env`), la liste `TOOLS` (verbes `get_` et `list_` uniquement), `call_tool()` et `CHAMPS_SENSIBLES`.
+3. **Valider les paramètres** avant tout appel (dates, mois, identifiants) avec des expressions régulières, comme `verifier()`.
+4. **Déclarer le serveur** dans `mcp.json` (`${PLUGIN_ROOT}`) et `.mcp.json` (`${CLAUDE_PLUGIN_ROOT}`, avec les variables `LUCCA_*` dans `env`), ajouter les variables vides à `.env.example` et l'hôte de l'API à `network.hosts` de `.claude-plugin/plugin.json`.
+5. **Brancher le garde-fou** : ajouter `lucca` aux regex de `scripts/guard.py` (`SERVEURS_METIER`), `ai.mistral.vibe/hooks.toml` et `hooks/hooks.json`. `python3 scripts/coherence.py` signale un oubli.
+6. **Tester** : copier `tests/test_payfit.py` en `tests/test_lucca.py` avec une fausse API (démarrage sans identifiants, filtrage des champs, pagination, validation, erreurs HTTP), puis `python3 -m unittest discover -s tests`.
+7. **Documenter** : section de ce fichier (outils, endpoints, scopes), README (« Connecter vos outils »), skill concernée.

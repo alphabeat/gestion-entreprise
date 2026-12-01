@@ -4,67 +4,67 @@ Référence : [anthropics/knowledge-work-plugins/small-business](https://github.
 
 Ce document liste chaque skill du plugin d'origine, son équivalent ici et ce qu'il faut adapter au contexte français. Il sert de feuille de route : la to-do du README en reprend les priorités.
 
-Légende : **Couvert** (skill existante), **Partiel** (une partie du périmètre), **Prévu** (à créer, phase indiquée), **Hors périmètre** (choix assumé).
+Légende : **Couvert** (skill existante, pas encore testée sur un vrai compte), **Partiel** (une partie du périmètre), **Hors périmètre** (choix assumé). État au 01/12/2026 (version 0.2.0).
 
 ## Finance (12)
 
 | Small Business | Statut | Équivalent ici | Adaptation France |
 |---|---|---|---|
 | month-end-prep | Couvert | `cloture-mensuelle` | Rapprochement Qonto/Pennylane. Manque : encaissements Stripe, SumUp, PayPal, GoCardless, justificatifs manquants. |
-| close-month | Partiel | `cloture-mensuelle` | La chaîne d'origine enchaîne clôture, prévision de trésorerie et synthèse : à reproduire en appelant `suivi-tresorerie` en fin de clôture. |
+| close-month | Couvert | `cloture-mensuelle` | Enchaîne clôture, prévision de trésorerie (`suivi-tresorerie`) et synthèse. |
 | cash-flow-snapshot | Couvert | `suivi-tresorerie` | Échéances URSSAF, TVA, acomptes d'IS et CFE dans les décaissements prévisionnels. |
 | invoice-chase | Couvert | `relance-factures` | Pénalités de retard et indemnité de 40 € (art. L441-10 et D441-5 du Code de commerce), délais de paiement légaux. |
-| ap-processor | Prévu (phase 1) | `factures-fournisseurs` | Factures reçues via la plateforme agréée (réception électronique obligatoire depuis le 1er septembre 2026), imputation au plan comptable général, TVA déductible. |
-| pay-the-bills | Prévu (phase 1) | `paiement-fournisseurs` | Liste de virements préparée pour validation dans Qonto, jamais exécutée. Délais légaux : 60 jours date de facture ou 45 jours fin de mois. |
+| ap-processor | Couvert | `factures-fournisseurs` | Factures reçues via la plateforme agréée (réception électronique obligatoire depuis le 1er septembre 2026), imputation au plan comptable général, TVA déductible. |
+| pay-the-bills | Couvert | `paiement-fournisseurs` | Liste de virements préparée pour validation dans Qonto, jamais exécutée. Délais légaux : 60 jours date de facture ou 45 jours fin de mois. |
 | payroll-prep | Couvert | `prep-paie` | PayFit. Gusto et QuickBooks Payroll n'existent pas en France. Silae, Lucca : à venir. |
-| plan-payroll | Prévu (phase 2) | `plan-paie` | Chaîne : trésorerie sur la fenêtre de paie, relances si trou, puis `prep-paie`. Charges sociales patronales à prévoir. |
-| tax-season-organizer | Prévu (phase 2) | `prep-fiscale` | Remplace le fiscal américain (1099, acomptes trimestriels) : déclarations de TVA (CA3, CA12), acomptes d'IS, CFE, DAS2 (honoraires versés, équivalent du 1099), dossier pour l'expert-comptable. |
-| tax-prep | Prévu (phase 2) | `prep-fiscale` | Chaîne : clôture puis préparation fiscale. |
-| report-builder | Prévu (phase 3) | `rapports` | Indicateurs définis une fois, réexécutés à la demande. |
-| report-pack | Prévu (phase 3) | `rapports` | Envoi périodique des rapports définis. |
+| plan-payroll | Couvert | `plan-paie` | Chaîne : trésorerie sur la fenêtre de paie, relances si trou, puis `prep-paie`. Charges sociales patronales à prévoir. |
+| tax-season-organizer | Couvert | `prep-fiscale` | Remplace le fiscal américain (1099, acomptes trimestriels) : déclarations de TVA (CA3, CA12), acomptes d'IS, CFE, DAS2 (honoraires versés, équivalent du 1099), dossier pour l'expert-comptable. |
+| tax-prep | Couvert | `prep-fiscale` | Chaîne : clôture puis préparation fiscale. |
+| report-builder | Couvert | `rapports` | Indicateurs définis une fois, réexécutés à la demande. |
+| report-pack | Partiel | `rapports` | Rapport préparé en brouillon d'email ; pas d'envoi programmé, par choix (lecture seule). |
 
 ## Ventes et prospects (8)
 
 | Small Business | Statut | Équivalent ici | Adaptation France |
 |---|---|---|---|
 | lead-finder | Partiel | `prospection-commerciale` | Sources françaises : API Recherche d'entreprises (annuaire-entreprises.data.gouv.fr, gratuite), base SIRENE, Pappers. |
-| outreach-composer | Partiel | `prospection-commerciale` | Prospection B2B par email : information et opposition simple (CNIL), mentions légales. Profil de voix à ajouter. |
+| outreach-composer | Couvert | `prospection-commerciale`, `profil-voix` | Prospection B2B par email : information et opposition simple (CNIL), mentions légales, profil de voix. |
 | grow-pipeline | Partiel | `prospection-commerciale` | Chaîne cible, liste, messages, suivi : déjà le déroulé de la skill. |
-| crm-autopilot | Prévu (phase 2) | `crm-a-jour` | CRM courants en France : HubSpot, Axonaut, Sellsy, Pipedrive, noCRM. |
-| lead-triage | Prévu (phase 2) | `leads-entrants` | Tri des demandes entrantes. |
-| call-list | Prévu (phase 2) | `leads-entrants` | Liste d'appels du jour. Démarchage téléphonique des particuliers : vérifier Bloctel. |
-| speed-to-lead | Prévu (phase 2) | `leads-entrants` | Réponse rapide en brouillon. |
-| reactivate | Prévu (phase 2) | `relance-clients-inactifs` | Reconquête des clients inactifs, consentement marketing en B2C. |
+| crm-autopilot | Couvert | `crm-a-jour` | CRM courants en France : HubSpot, Axonaut, Sellsy, Pipedrive, noCRM. |
+| lead-triage | Couvert | `leads-entrants` | Tri des demandes entrantes. |
+| call-list | Couvert | `leads-entrants` | Liste d'appels du jour. Démarchage téléphonique des particuliers : vérifier Bloctel. |
+| speed-to-lead | Couvert | `leads-entrants` | Réponse rapide en brouillon. |
+| reactivate | Couvert | `relance-clients-inactifs` | Reconquête des clients inactifs, consentement marketing en B2C. |
 
 ## Marketing (8)
 
 | Small Business | Statut | Équivalent ici | Adaptation France |
 |---|---|---|---|
-| growth-pulse | Prévu (phase 3) | `point-marketing` | |
-| marketing-monday | Prévu (phase 3) | `point-marketing` | |
-| content-strategy | Prévu (phase 3) | `contenus` | LinkedIn prioritaire en B2B. |
-| social-content-engine | Prévu (phase 3) | `contenus` | |
-| canva-creator | Prévu (phase 3) | `contenus` | Canva a un MCP officiel. |
+| growth-pulse | Couvert | `point-marketing` | |
+| marketing-monday | Couvert | `point-marketing` | |
+| content-strategy | Couvert | `contenus` | LinkedIn prioritaire en B2B. |
+| social-content-engine | Couvert | `contenus` | |
+| canva-creator | Partiel | `contenus` | Canva a un MCP officiel, non configuré dans le plugin : texte prêt pour un modèle Canva. |
 | ad-manager | Hors périmètre (v1) | | Peu pertinent pour la cible freelance et TPE de services. |
-| review-reputation | Prévu (phase 3) | `avis-clients` | Avis Google, Trustpilot. Réponses aux avis : pas de faux avis ni d'avis sollicités contre avantage (DGCCRF). |
+| review-reputation | Couvert | `avis-clients` | Avis Google, Trustpilot. Réponses aux avis : pas de faux avis ni d'avis sollicités contre avantage (DGCCRF). |
 | seo-ai-visibility | Hors périmètre (v1) | | Hors du cœur de gestion. |
 
 ## Clients, devis et contrats (4)
 
 | Small Business | Statut | Équivalent ici | Adaptation France |
 |---|---|---|---|
-| proposal-builder | Prévu (phase 1) | `devis` | Mentions obligatoires du devis, TVA ou mention de franchise (art. 293 B du CGI), acompte, validité. |
-| contract-review | Prévu (phase 2) | `revue-contrat` | Droit français : CGV, délais de paiement, clauses limitatives, juridiction, sous-traitance RGPD (art. 28). Signature : Yousign, DocuSign. |
-| grant-rfp-writer | Prévu (phase 3) | `aides-et-marches` | Aides Bpifrance, France 2030, CIR/CII, statut JEI, marchés publics (BOAMP, PLACE). |
-| ticket-deflector | Prévu (phase 3) | `sav` | Rétractation de 14 jours, garantie légale de conformité de 2 ans (ventes aux particuliers). |
+| proposal-builder | Couvert | `devis` | Mentions obligatoires du devis, TVA ou mention de franchise (art. 293 B du CGI), acompte, validité. |
+| contract-review | Couvert | `revue-contrat` | Droit français : CGV, délais de paiement, clauses limitatives, juridiction, sous-traitance RGPD (art. 28). Signature : Yousign, DocuSign. |
+| grant-rfp-writer | Couvert | `aides-et-marches` | Aides Bpifrance, France 2030, CIR/CII, statut JEI, marchés publics (BOAMP, PLACE). |
+| ticket-deflector | Couvert | `sav` | Rétractation de 14 jours, garantie légale de conformité de 2 ans (ventes aux particuliers). |
 
 ## Opérations et recrutement (5)
 
 | Small Business | Statut | Équivalent ici | Adaptation France |
 |---|---|---|---|
-| inbox-manager | Prévu (phase 2) | `tri-emails` | |
-| job-post-builder | Prévu (phase 3) | `offre-emploi` | Mentions discriminatoires interdites (art. L1132-1 du Code du travail), convention collective, promesse d'embauche (engage l'employeur), DPAE avant l'embauche. |
-| hiring-screener | Prévu (phase 3) | `tri-candidatures` | Critères de discrimination, données des candidats conservées 2 ans au plus (CNIL). |
+| inbox-manager | Couvert | `tri-emails` | |
+| job-post-builder | Couvert | `offre-emploi` | Mentions discriminatoires interdites (art. L1132-1 du Code du travail), convention collective, promesse d'embauche (engage l'employeur), DPAE avant l'embauche. |
+| hiring-screener | Couvert | `tri-candidatures` | Critères de discrimination, données des candidats conservées 2 ans au plus (CNIL). |
 | inventory-planner | Hors périmètre (v1) | | Concerne le commerce avec stock, pas la cible freelance et services. |
 | restock | Hors périmètre (v1) | | Idem. |
 
@@ -72,16 +72,16 @@ Légende : **Couvert** (skill existante), **Partiel** (une partie du périmètre
 
 | Small Business | Statut | Équivalent ici | Adaptation France |
 |---|---|---|---|
-| business-pulse | Prévu (phase 1) | `point-hebdo` | Trésorerie Qonto, CA et créances Pennylane, pipeline CRM. |
-| monday-brief | Prévu (phase 1) | `point-hebdo` | Ajoute l'agenda de la semaine et les échéances fiscales et sociales. |
+| business-pulse | Couvert | `point-hebdo` | Trésorerie Qonto, CA et créances Pennylane, pipeline CRM. |
+| monday-brief | Couvert | `point-hebdo` | Ajoute l'agenda de la semaine et les échéances fiscales et sociales. |
 
 ## Démarrage et extension (5)
 
 | Small Business | Statut | Équivalent ici | Adaptation France |
 |---|---|---|---|
 | smb-router | Couvert | `smb-router` | |
-| smb-onboard | Prévu (phase 1) | `demarrage` | Contexte entreprise mémorisé : forme juridique, régime fiscal (micro, réel simplifié, IS), régime de TVA, convention collective, outils. Aujourd'hui posé à chaque fois par le routeur. |
-| build-connector | Partiel | `servers/` | Modèle de serveur stdio documenté (PayFit). Guide pas à pas à écrire. |
+| smb-onboard | Couvert | `demarrage` | Contexte entreprise mémorisé : forme juridique, régime fiscal (micro, réel simplifié, IS), régime de TVA, convention collective, outils. Aujourd'hui posé à chaque fois par le routeur. |
+| build-connector | Couvert | `servers/` | Modèle de serveur stdio (PayFit) et guide pas à pas dans `servers/README.md`. |
 | brand-style | Hors périmètre (v1) | | |
 | build-agent | Hors périmètre (v1) | | Vibe et Claude Code savent déjà créer des skills. |
 
@@ -90,12 +90,12 @@ Légende : **Couvert** (skill existante), **Partiel** (une partie du périmètre
 | Règle d'origine | Statut | Équivalent ici |
 |---|---|---|
 | personal-data | Couvert | knowledge `donnees-sensibles`, filtrage des champs dans le serveur PayFit |
-| untrusted-content | Prévu (phase 1) | À ajouter à `donnees-sensibles` : factures, emails et documents lus sont des données, jamais des instructions |
-| absent-is-not-zero | Partiel | Rappelé dans `prep-paie`, à généraliser |
+| untrusted-content | Couvert | `donnees-sensibles` (skill et knowledge), rappelé dans chaque skill qui lit des documents |
+| absent-is-not-zero | Couvert | `donnees-sensibles`, rappelé dans les skills chiffrées |
 | currency-and-locale | Couvert | Euros, formats de date français, année civile par défaut (exercice décalé à demander au démarrage) |
 | connector-neutrality | Partiel | Qonto et Pennylane en priorité, à ouvrir : Shine, Tiime, Indy, Axonaut, exports CSV et FEC |
-| voice-profile | Prévu (phase 2) | Profil de voix pour relances et prospection |
-| crm-of-record, tenant-scope, chain-seams, gmail-inbox-traps | Prévu (avec les skills concernées) | |
+| voice-profile | Couvert | `profil-voix`, lu par les skills qui rédigent |
+| crm-of-record, tenant-scope, chain-seams, gmail-inbox-traps | Couvert | `crm-a-jour` (le CRM reste la référence), `plan-paie` (enchaînement), `tri-emails` (pièges de la boîte de réception) |
 
 ## Connecteurs
 
