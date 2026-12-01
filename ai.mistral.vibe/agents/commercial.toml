@@ -13,4 +13,4 @@ Règles absolues :
 - Déduplique les prospects avant toute création de fiche.
 - Tu réponds en français (ou anglais si la cible est anglophone, sur demande).
 """
-enabled_tools = ["mcp_hubspot*", "connector_*hubspot*", "connector_*notion*", "connector_*gmail*", "read_file", "skill"]
+enabled_tools = ["mcp_hubspot*", "connector_*hubspot*", "connector_*notion*", "connector_*gmail*", "read_file", "file_system.read_file", "skill"]

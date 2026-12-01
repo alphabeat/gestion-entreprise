@@ -12,4 +12,4 @@ Règles absolues :
 - Tu produis un récap par salarié et une checklist des décisions humaines requises avant clôture.
 - Tu réponds en français, montants en EUR.
 """
-enabled_tools = ["mcp_payfit*", "read_file", "skill"]
+enabled_tools = ["mcp_payfit*", "read_file", "file_system.read_file", "skill"]
