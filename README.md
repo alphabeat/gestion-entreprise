@@ -1,5 +1,7 @@
 # gestion-entreprise
 
+> **Projet en construction (version 0.1).** Le plugin n'a pas encore été testé sur de vrais comptes Qonto, Pennylane, PayFit ou dans un vrai Vibe. Ne l'utilisez pas sur des données réelles sans vérifier chaque résultat. Les étapes restantes avant une première version publique sont dans [docs/feuille-de-route.md](docs/feuille-de-route.md).
+
 Plugin agentique pour gérer une petite entreprise française depuis un assistant IA : clôture mensuelle, relance des factures impayées, suivi de trésorerie, prospection commerciale et préparation de la paie.
 
 Il s'adresse aux freelances, micro-entreprises, EURL/SASU et petites PME. Il se branche sur les outils déjà utilisés (Qonto, Pennylane, PayFit, HubSpot, Notion, Gmail) et ne fait **que lire et préparer** : aucun virement, aucun envoi, aucune écriture comptable sans validation humaine.
@@ -90,6 +92,97 @@ gestion-entreprise/
     ├── agents/                  # sous-agents : comptable, paie, commercial
     └── knowledge/               # réglementation FR 2026, règles sur les données sensibles
 ```
+
+## Correspondance avec le plugin Small Business
+
+État au 01/12/2026, par rapport au [plugin Small Business d'Anthropic](https://github.com/anthropics/knowledge-work-plugins/tree/main/small-business) v1.35.2 (44 skills). Les adaptations françaises de chaque ligne sont détaillées dans [docs/correspondance-small-business.md](docs/correspondance-small-business.md).
+
+Statuts :
+
+- **Disponible** : la skill existe, testée sur des données simulées, pas encore sur un vrai compte.
+- **Partiel** : une partie du périmètre d'origine est couverte.
+- **Prévu (phase N)** : à créer, dans l'ordre des phases de la to-do ci-dessous.
+- **Hors périmètre** : écarté volontairement pour la v1.
+
+### Skills
+
+| Domaine | Skill Small Business | Équivalent ici | Statut |
+|---|---|---|---|
+| Finance | month-end-prep | `cloture-mensuelle` | Disponible |
+| Finance | close-month | `cloture-mensuelle` | Partiel (enchaînement avec la trésorerie à ajouter) |
+| Finance | cash-flow-snapshot | `suivi-tresorerie` | Disponible |
+| Finance | invoice-chase | `relance-factures` | Disponible |
+| Finance | ap-processor | `factures-fournisseurs` | Prévu (phase 1) |
+| Finance | pay-the-bills | `paiement-fournisseurs` | Prévu (phase 1) |
+| Finance | payroll-prep | `prep-paie` | Disponible (PayFit uniquement) |
+| Finance | plan-payroll | `plan-paie` | Prévu (phase 2) |
+| Finance | tax-season-organizer | `prep-fiscale` | Prévu (phase 2) |
+| Finance | tax-prep | `prep-fiscale` | Prévu (phase 2) |
+| Finance | report-builder | `rapports` | Prévu (phase 3) |
+| Finance | report-pack | `rapports` | Prévu (phase 3) |
+| Ventes | lead-finder | `prospection-commerciale` | Partiel (sources SIRENE et Pappers à ajouter) |
+| Ventes | outreach-composer | `prospection-commerciale` | Partiel (profil de voix à ajouter) |
+| Ventes | grow-pipeline | `prospection-commerciale` | Partiel |
+| Ventes | crm-autopilot | `crm-a-jour` | Prévu (phase 2) |
+| Ventes | lead-triage | `leads-entrants` | Prévu (phase 2) |
+| Ventes | call-list | `leads-entrants` | Prévu (phase 2) |
+| Ventes | speed-to-lead | `leads-entrants` | Prévu (phase 2) |
+| Ventes | reactivate | `relance-clients-inactifs` | Prévu (phase 2) |
+| Marketing | growth-pulse | `point-marketing` | Prévu (phase 3) |
+| Marketing | marketing-monday | `point-marketing` | Prévu (phase 3) |
+| Marketing | content-strategy | `contenus` | Prévu (phase 3) |
+| Marketing | social-content-engine | `contenus` | Prévu (phase 3) |
+| Marketing | canva-creator | `contenus` | Prévu (phase 3) |
+| Marketing | ad-manager | aucun | Hors périmètre |
+| Marketing | review-reputation | `avis-clients` | Prévu (phase 3) |
+| Marketing | seo-ai-visibility | aucun | Hors périmètre |
+| Clients | proposal-builder | `devis` | Prévu (phase 1) |
+| Clients | contract-review | `revue-contrat` | Prévu (phase 2) |
+| Clients | grant-rfp-writer | `aides-et-marches` | Prévu (phase 3) |
+| Clients | ticket-deflector | `sav` | Prévu (phase 3) |
+| Opérations | inbox-manager | `tri-emails` | Prévu (phase 2) |
+| Opérations | job-post-builder | `offre-emploi` | Prévu (phase 3) |
+| Opérations | hiring-screener | `tri-candidatures` | Prévu (phase 3) |
+| Opérations | inventory-planner | aucun | Hors périmètre |
+| Opérations | restock | aucun | Hors périmètre |
+| Briefings | business-pulse | `point-hebdo` | Prévu (phase 1) |
+| Briefings | monday-brief | `point-hebdo` | Prévu (phase 1) |
+| Démarrage | smb-router | `smb-router` | Disponible |
+| Démarrage | smb-onboard | `demarrage` | Prévu (phase 1) |
+| Démarrage | build-connector | `servers/` | Partiel (modèle PayFit, guide à écrire) |
+| Démarrage | brand-style | aucun | Hors périmètre |
+| Démarrage | build-agent | aucun | Hors périmètre |
+
+Total : 5 disponibles, 5 partielles, 28 prévues, 6 hors périmètre.
+
+### Règles transverses
+
+| Règle Small Business | Équivalent ici | Statut |
+|---|---|---|
+| personal-data | knowledge `donnees-sensibles`, filtrage du serveur PayFit | Disponible |
+| untrusted-content | à ajouter à `donnees-sensibles` | Prévu (phase 1) |
+| absent-is-not-zero | rappelé dans `prep-paie` | Partiel (à généraliser) |
+| currency-and-locale | euros, dates françaises, année civile | Disponible |
+| connector-neutrality | Qonto et Pennylane en priorité | Partiel (autres outils et exports à ouvrir) |
+| voice-profile | profil de voix commun | Prévu (phase 2) |
+| crm-of-record, tenant-scope, chain-seams, gmail-inbox-traps | avec les skills concernées | Prévu |
+
+### Outils connectés
+
+| Outil Small Business | Équivalent ici | Statut |
+|---|---|---|
+| QuickBooks, Xero, Zoho Books, MYOB, NetSuite | Pennylane (MCP officiel) | Configuré, non testé sur un vrai compte |
+| Banque (via le grand livre) | Qonto (MCP officiel) | Configuré, non testé sur un vrai compte |
+| Gusto | PayFit (serveur local) | Testé sur une API simulée |
+| HubSpot | HubSpot (connecteur) | Déclaré, alias et noms d'outils à vérifier |
+| Zoho CRM, monday.com | Notion (connecteur) | Déclaré, alias et noms d'outils à vérifier |
+| Gmail | Gmail (connecteur, brouillons uniquement) | Déclaré, alias et noms d'outils à vérifier |
+| Google Calendar, Google Drive | identiques | Prévu (avec `point-hebdo`) |
+| Stripe, PayPal, Square | Stripe, PayPal, SumUp, GoCardless | Prévu |
+| QuickBooks Payroll | Silae, Lucca (serveurs locaux) | Prévu (phase 2) |
+| Comptabilité, autres | Tiime, Indy, Axonaut, Shine, export FEC | Prévu |
+| DocuSign | Yousign, DocuSign | Prévu (avec `revue-contrat`) |
+| Zapier | Make, Zapier, ou serveur local | Prévu |
 
 ## To-do : prochaines étapes
 
