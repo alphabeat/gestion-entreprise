@@ -1,0 +1,40 @@
+name: Vérifications
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verifications:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: JSON valides
+        run: |
+          for f in plugin.json .claude-plugin/plugin.json mcp.json .mcp.json connectors.json hooks/hooks.json $(ls .claude-plugin/marketplace.json 2>/dev/null); do
+            python -m json.tool "$f" > /dev/null && echo "$f ok"
+          done
+
+      - name: TOML valides
+        run: python -c "import tomllib,glob;[tomllib.load(open(f,'rb')) for f in glob.glob('ai.mistral.vibe/**/*.toml',recursive=True)];print('toml ok')"
+
+      - name: Cohérence Vibe et Claude Code
+        run: python scripts/coherence.py
+
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
