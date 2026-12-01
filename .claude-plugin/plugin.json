@@ -1,11 +1,41 @@
 {
   "name": "gestion-entreprise",
-  "version": "0.1.0",
-  "description": "Harnais agentique pour PME, startups et freelances en France : clôture mensuelle, relance factures, suivi de trésorerie, prospection commerciale. Connecteurs Qonto et Pennylane (MCP officiels) et wrappers API pour la paie et la RH.",
+  "displayName": "Gestion Entreprise FR",
+  "version": "0.2.0",
+  "description": "Gestion d'une petite entreprise française depuis un assistant IA : clôture mensuelle, relances, trésorerie, factures fournisseurs, fiscal, paie, prospection, CRM, devis, contrats, marketing et recrutement. Lecture seule et brouillons : aucun virement, envoi ou écriture comptable sans validation humaine.",
   "author": {
     "name": "Julien Kilo",
     "url": "https://julienkilo.com"
   },
   "homepage": "https://github.com/alphabeat/gestion-entreprise",
-  "license": "MIT"
+  "repository": "https://github.com/alphabeat/gestion-entreprise",
+  "documentationUrl": "https://github.com/alphabeat/gestion-entreprise#readme",
+  "supportUrl": "https://github.com/alphabeat/gestion-entreprise/issues",
+  "privacyPolicyUrl": "https://github.com/alphabeat/gestion-entreprise/blob/main/docs/confidentialite.md",
+  "license": "MIT",
+  "keywords": [
+    "pme",
+    "tpe",
+    "freelance",
+    "micro-entreprise",
+    "france",
+    "comptabilite",
+    "tresorerie",
+    "tva",
+    "urssaf",
+    "paie",
+    "qonto",
+    "pennylane",
+    "payfit",
+    "hubspot"
+  ],
+  "icon": "assets/icon.png",
+  "network": {
+    "hosts": [
+      "mcp.qonto.com",
+      "mcp.pennylane.com",
+      "partner-api.payfit.com",
+      "oauth.payfit.com"
+    ]
+  }
 }

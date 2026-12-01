@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "gestion-entreprise",
-  "version": "0.1.0",
-  "description": "Harnais agentique pour PME, startups et freelances en France : clôture mensuelle, relance factures, suivi de trésorerie, prospection commerciale. Connecteurs Qonto et Pennylane (MCP officiels) et wrappers API pour la paie et la RH.",
+  "version": "0.2.0",
+  "description": "Gestion d'une petite entreprise française depuis un assistant IA : clôture mensuelle, relances, trésorerie, factures fournisseurs, fiscal, paie, prospection, CRM, devis, contrats, marketing et recrutement. Lecture seule et brouillons : aucun virement, envoi ou écriture comptable sans validation humaine.",
   "author": {
     "name": "Julien Kilo",
     "url": "https://julienkilo.com"
@@ -10,12 +10,33 @@
   "homepage": "https://github.com/alphabeat/gestion-entreprise",
   "repository": "https://github.com/alphabeat/gestion-entreprise",
   "license": "MIT",
-  "keywords": ["pme", "freelance", "france", "compta", "tresorerie", "qonto", "pennylane", "paie"],
+  "keywords": [
+    "pme",
+    "tpe",
+    "freelance",
+    "micro-entreprise",
+    "france",
+    "comptabilite",
+    "tresorerie",
+    "tva",
+    "urssaf",
+    "paie",
+    "qonto",
+    "pennylane",
+    "payfit",
+    "hubspot"
+  ],
   "extensions": {
     "ai.mistral.vibe": {
       "schemaVersion": 1,
       "displayName": "Gestion Entreprise FR",
-      "toolNamespace": "gestionEntreprise"
+      "toolNamespace": "gestionEntreprise",
+      "starterPrompt": {
+        "prompt": {
+          "en": "Use the gestion-entreprise plugin: start with /gestion-entreprise:demarrage to describe my French business, then tell me which workflow to run first.",
+          "fr": "Utilise le plugin gestion-entreprise : commence par /gestion-entreprise:demarrage pour décrire mon entreprise, puis dis-moi quel workflow lancer en premier."
+        }
+      }
     }
   }
 }

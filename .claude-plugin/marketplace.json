@@ -1,0 +1,16 @@
+{
+  "name": "gestion-entreprise",
+  "owner": {
+    "name": "Julien Kilo",
+    "url": "https://github.com/alphabeat"
+  },
+  "description": "Marketplace du plugin gestion-entreprise (Julien Kilo).",
+  "plugins": [
+    {
+      "name": "gestion-entreprise",
+      "source": "./",
+      "description": "Gestion d'une petite entreprise française depuis un assistant IA : clôture mensuelle, relances, trésorerie, factures fournisseurs, fiscal, paie, prospection, CRM, devis, contrats, marketing et recrutement. Lecture seule et brouillons : aucun virement, envoi ou écriture comptable sans validation humaine.",
+      "version": "0.2.0"
+    }
+  ]
+}
