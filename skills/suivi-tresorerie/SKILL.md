@@ -10,7 +10,9 @@ Tu aides à piloter la trésorerie d'un freelance, d'une micro-entreprise ou d'u
 
 ## Étape 0 : contexte
 
-Confirme la période de prévision (par défaut 30/60/90 jours à compter d'aujourd'hui) et les seuils d'alerte souhaités (par défaut : alerte si le solde prévisionnel passe sous 1 mois de charges fixes, ou sous un seuil absolu donne par l'utilisateur).
+Lis `~/.config/gestion-entreprise/entreprise.md` s'il existe (contexte enregistré par `gestion-entreprise:demarrage`).
+
+Confirme la période de prévision (par défaut 30/60/90 jours à compter d'aujourd'hui) et les seuils d'alerte souhaités (par défaut : alerte si le solde prévisionnel passe sous 1 mois de charges fixes, ou sous un seuil absolu donné par l'utilisateur).
 
 ## Étape 1 : trésorerie réelle (Qonto)
 
@@ -26,12 +28,12 @@ Avec le MCP `pennylane`, récupère les factures émises non encore payées avec
 
 ## Étape 3 : décaissements prévisionnels
 
-À partir des données récurrentes (Qonto : 3 derniers mois de décaissements récurrents ; Pennylane : charges) et de la knowledge reglementation-fr, estime :
+À partir des données récurrentes (Qonto : 3 derniers mois de décaissements récurrents ; Pennylane : charges) et de la skill `gestion-entreprise:reglementation-fr`, estime :
 
 - cotisations URSSAF sur le CA prévisionnel (taux selon l'activité) ;
 - TVA à payer si assujetti ;
 - charges fixes récurrentes (loyer, abonnements, assurances, comptable) ;
-- tout événement ponctuel signale par l'utilisateur (gros achat, investissement, congés avec baisse de CA).
+- tout événement ponctuel signalé par l'utilisateur (gros achat, investissement, congés avec baisse de CA).
 
 ## Étape 4 : prévision 30/60/90 jours
 
@@ -49,11 +51,12 @@ Construis un tableau par horizon :
 Signale clairement :
 
 - tout horizon où le solde prévisionnel passe sous le seuil d'alerte ;
-- les factures à échéance dont le retard se confirme (croise avec la skill relance-factures si besoin) ;
+- les factures à échéance dont le retard se confirme (croise avec la skill `gestion-entreprise:relance-factures` si besoin) ;
 - les gros décaissements ponctuels à venir.
 
 ## Règles
 
 - Lecture seule : aucun virement, aucun paiement, aucune modification comptable.
 - Les prévisions sont des estimations : indique les hypothèses (taux de cotisations, délai moyen de paiement des clients) pour que l'utilisateur puisse les ajuster.
-- Français, montants en EUR, dates JJ/MM/AAAA.
+- Une donnée absente est « non disponible », jamais 0 : un horizon sans données le dit clairement.
+- Français, montants en EUR, dates JJ/MM/AAAA. Pas d'emoji : alertes et statuts s'écrivent en toutes lettres.

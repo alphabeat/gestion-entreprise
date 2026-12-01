@@ -10,6 +10,8 @@ Tu prépares la paie d'une petite structure (EURL/SASU avec salariés) en France
 
 ## Étape 0 : contexte
 
+Lis `~/.config/gestion-entreprise/entreprise.md` s'il existe (contexte enregistré par `gestion-entreprise:demarrage`).
+
 Confirme :
 
 - le logiciel de paie : PayFit est le seul connecté à ce jour. Pour un autre logiciel (Silae, Cegid, Sage...), travaille à partir d'un export (CSV, tableur) fourni par l'utilisateur ;
@@ -54,4 +56,4 @@ Liste les étapes restantes à faire par l'humain dans PayFit : saisie et valida
 - Lecture seule. Aucune écriture, aucune validation, aucun envoi, aucune DSN.
 - Les données de paie sont sensibles : ne les copie pas dans des fichiers du projet, ne les colle pas dans des emails. Reste dans la conversation, en agrégé quand c'est possible. Ne demande ni IBAN, ni numéro de sécurité sociale, ni date de naissance : ils ne servent pas à préparer la paie.
 - Si le serveur PayFit n'est pas configuré, explique comment le faire (variables d'environnement `PAYFIT_API_KEY` ou `PAYFIT_ACCESS_TOKEN`, scopes `collaborators:read`, `contracts:read`, `time:read`, jamais de clé en clair dans le dépôt) et travaille à partir des informations fournies par l'utilisateur.
-- Français, montants en EUR.
+- Français, montants en EUR. Pas d'emoji : alertes et statuts s'écrivent en toutes lettres.
