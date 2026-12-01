@@ -8,12 +8,12 @@ Principe : on ne soumet rien tant que les sessions 1 et 2 ne sont pas entièreme
 
 ## Session 1 : vérifications sur de vrais comptes (bloquant)
 
-Prérequis : un compte Qonto et un compte Pennylane de test ou de démo, une clé PayFit sur une entreprise de démonstration, un compte Vibe avec les connecteurs Notion, HubSpot et Gmail.
+Prérequis : un compte Qonto et un compte Pennylane de test ou de démo, une clé PayFit sur une entreprise de démonstration, un compte Vibe avec les connecteurs Notion et Gmail, un compte HubSpot (gratuit) avec une MCP Auth App.
 
 **Vibe**
 
 1. [x] Installer le plugin dans `~/.vibe/plugins/gestion-entreprise/`, lancer `/reload-plugins` puis `/plugins` : format `agent_plugins_1_0`, aucun problème de configuration signalé. (01/12/2026, Vibe 3.1.1, lien symbolique vers le dépôt : 6 skills chargées, 2 hooks liés à `pre_tool_call`, serveur PayFit démarré sans identifiants. Seuls avertissements : connecteurs non connectés, voir 2. Les outils des serveurs du plugin s'appellent `mcp_<serveur>.<outil>`, et non `plugin_gestionEntreprise_...` : agents et documentation corrigés.)
-2. [ ] Relever dans `/plugins` les alias réels des connecteurs et les noms de leurs outils, puis corriger `connectors.json` et les motifs `enabled_tools` des agents. (01/12/2026 : `notion` validé ; `gmail` connecté, `create_draft`, `search_threads` et `get_thread` existent sous `connector_gmail`. Vibe expose pourtant tous les outils du connecteur, `send_email` et `send_draft` compris : la liste `tools` de `connectors.json` ne restreint rien. L'avertissement « no available tool » sur Gmail persiste alors que les outils sont présents. Reste `hubspot` : absent du catalogue de connecteurs Vibe du compte, voir 39.)
+2. [ ] Relever dans `/plugins` les alias réels des connecteurs et les noms de leurs outils, puis corriger `connectors.json` et les motifs `enabled_tools` des agents. (01/12/2026 : `notion` validé ; `gmail` connecté, `create_draft`, `search_threads` et `get_thread` existent sous `connector_gmail`. Vibe expose pourtant tous les outils du connecteur, `send_email` et `send_draft` compris : la liste `tools` de `connectors.json` ne restreint rien. L'avertissement « no available tool » sur Gmail persiste alors que les outils sont présents. `hubspot` retiré de `connectors.json` : absent du catalogue de connecteurs Vibe, voir 39.)
 3. [ ] Connecter Qonto et Pennylane (OAuth) et lister tous leurs outils réels. Pour chaque outil d'écriture, vérifier que `guard.py` le refuse ou le signale. Compléter `IRREVERSIBLE` si besoin : `pay`, `execute`, `validate`, `mark_as_paid` ne sont pas couverts aujourd'hui.
 4. [ ] Test réel du garde-fou : demander un virement Qonto dans Vibe. Attendu : refus par le hook `garde-fous-irrevocables`, aucun appel à Qonto. Avec un compte de démonstration uniquement, et ne jamais confirmer.
 5. [x] Test d'échec du garde-fou : rendre `guard.py` temporairement illisible et vérifier que le hook strict bloque l'appel (fail closed). (01/12/2026 : `guard.py` illisible, Vibe refuse de charger tout le plugin avec un avertissement ; `guard.py` qui plante, l'appel PayFit est ignoré (`skip`) et le serveur n'est jamais appelé.)
@@ -78,7 +78,7 @@ Détail et adaptations françaises dans [correspondance-small-business.md](corre
 
 ## Points ouverts (décembre 2026)
 
-39. [ ] HubSpot est indispensable mais n'est pas un connecteur géré de Vibe pour ce compte. Piste : déclarer le serveur MCP distant officiel de HubSpot dans `mcp.json` et `.mcp.json`, à vérifier (URL, OAuth, outils d'écriture à bloquer dans `guard.py`).
+39. [ ] HubSpot : implémenté le 01/12/2026 sans compte de test. Pas de connecteur géré Vibe : l'utilisateur ajoute le serveur officiel `https://mcp.hubspot.com/` sous le nom `hubspot` (README), ou active le connecteur HubSpot de son compte Claude. Garde-fou : lecture libre, `manage_crm_objects` soumis à validation, autres `manage_*` refusés. À vérifier avec un compte : connexion Vibe avec un client OAuth public (HubSpot exige peut-être le secret), noms d'outils réels, nom du connecteur côté Claude (`mcp__claude_ai_HubSpot__`).
 40. [x] Sous Vibe, le rappel d'envoi laissait passer `send_email` et `send_draft` (allow + message) : en mode auto-approbation, un email part sans validation humaine. Décidé le 01/12/2026 : refus sous Vibe, confirmation sous Claude Code.
 41. [ ] Comptes de démo à obtenir pour Qonto, Pennylane et PayFit (bloque 3, 4, 7, 11 et une partie de 13).
 

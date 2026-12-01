@@ -63,7 +63,27 @@ Skills, serveurs MCP (`.mcp.json`) et garde-fous (`hooks/hooks.json`) sont charg
 
    `.env.example` liste les variables disponibles (`PAYFIT_ACCESS_TOKEN` pour un jeton OAuth2, `PAYFIT_COMPANY_ID` en option). Ne mettez jamais de vraie clé dans le dépôt.
 
-**Notion, HubSpot, Gmail** : connecteurs gérés par Vibe, déclarés dans `connectors.json`. Un connecteur absent de votre compte, ou un nom d'outil inconnu, produit un simple avertissement dans `/plugins`. Gmail sert uniquement à créer des brouillons : sous Vibe, le garde-fou refuse tout envoi ; sous Claude Code, il demande votre confirmation.
+**HubSpot** : serveur MCP officiel (`https://mcp.hubspot.com/`), à ajouter vous-même car il demande une application d'autorisation propre à votre compte HubSpot.
+
+1. Dans HubSpot, créer une MCP Auth App (Development > MCP Auth Apps) et noter son Client ID.
+2. Brancher le serveur :
+   - **Claude Code et Cowork** : activer le connecteur HubSpot de votre compte Claude, rien d'autre à faire.
+   - **Vibe** : ajouter à `~/.vibe/config.toml` (le nom `hubspot` est attendu par le garde-fou), puis déclarer dans l'application HubSpot l'URL de redirection locale de Vibe (port 47823 par défaut) :
+     ```toml
+     [[mcp_servers]]
+     name = "hubspot"
+     transport = "streamable-http"
+     url = "https://mcp.hubspot.com/"
+
+     [mcp_servers.auth]
+     type = "oauth"
+     client_id = "votre-client-id"
+     ```
+     Vibe ne gère qu'un client OAuth public (PKCE, sans secret) : si HubSpot exige le secret de l'application, la connexion échouera. Non vérifié à ce jour.
+
+Le garde-fou laisse passer la lecture, soumet la création ou la modification de fiches (`manage_crm_objects`) à validation et refuse tout le reste (publication, email marketing, structure du CRM).
+
+**Notion, Gmail** : connecteurs gérés par Vibe, déclarés dans `connectors.json`. Un connecteur absent de votre compte, ou un nom d'outil inconnu, produit un simple avertissement dans `/plugins`. Gmail sert uniquement à créer des brouillons : sous Vibe, le garde-fou refuse tout envoi ; sous Claude Code, il demande votre confirmation.
 
 ## Sécurité
 
@@ -79,7 +99,7 @@ Skills, serveurs MCP (`.mcp.json`) et garde-fous (`hooks/hooks.json`) sont charg
 gestion-entreprise/
 ├── plugin.json                  # manifeste Agent Plugins 1.0 (Vibe)
 ├── mcp.json                     # serveurs MCP pour Vibe
-├── connectors.json              # connecteurs gérés par Vibe (Notion, HubSpot, Gmail)
+├── connectors.json              # connecteurs gérés par Vibe (Notion, Gmail)
 ├── .claude-plugin/plugin.json   # manifeste Claude Code
 ├── .mcp.json                    # serveurs MCP pour Claude Code
 ├── hooks/hooks.json             # garde-fous pour Claude Code
@@ -181,9 +201,9 @@ Total : 5 disponibles, 5 partielles, 28 prévues, 6 hors périmètre.
 | QuickBooks, Xero, Zoho Books, MYOB, NetSuite | Pennylane (MCP officiel) | Configuré, non testé sur un vrai compte |
 | Banque (via le grand livre) | Qonto (MCP officiel) | Configuré, non testé sur un vrai compte |
 | Gusto | PayFit (serveur local) | Testé sur une API simulée |
-| HubSpot | HubSpot (connecteur) | Déclaré, alias et noms d'outils à vérifier |
-| Zoho CRM, monday.com | Notion (connecteur) | Déclaré, alias et noms d'outils à vérifier |
-| Gmail | Gmail (connecteur, brouillons uniquement) | Déclaré, alias et noms d'outils à vérifier |
+| HubSpot | HubSpot (MCP officiel, ajouté par l'utilisateur) | Documenté, non testé sur un vrai compte |
+| Zoho CRM, monday.com | Notion (connecteur) | Vérifié dans Vibe (noms d'outils) |
+| Gmail | Gmail (connecteur, brouillons uniquement) | Vérifié dans Vibe (noms d'outils, envoi refusé) |
 | Google Calendar, Google Drive | identiques | Prévu (avec `point-hebdo`) |
 | Stripe, PayPal, Square | Stripe, PayPal, SumUp, GoCardless | Prévu |
 | QuickBooks Payroll | Silae, Lucca (serveurs locaux) | Prévu (phase 2) |
@@ -197,7 +217,7 @@ Priorités tirées de la [correspondance avec Small Business](docs/correspondanc
 
 **À vérifier sur un vrai compte**
 
-- [ ] Identifiants exacts des connecteurs Vibe (`notion`, `hubspot`, `gmail`) et noms de leurs outils, avec `/plugins`.
+- [ ] HubSpot : connexion depuis Vibe (client OAuth public accepté ou non) et noms d'outils réels.
 - [ ] Serveur PayFit avec une vraie clé (testé seulement contre une API simulée).
 - [ ] Noms d'outils réels des MCP Qonto et Pennylane, pour affiner les règles du garde-fou.
 

@@ -9,6 +9,12 @@
         ]
       },
       {
+        "matcher": "^mcp__(claude_ai_[Hh]ub[Ss]pot|hubspot)__manage_.*",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/guard.py\"" }
+        ]
+      },
+      {
         "matcher": "^mcp__.*([Gg]mail|[Oo]utlook).*[Ss]end.*",
         "hooks": [
           { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/guard.py\"" }

@@ -32,7 +32,7 @@ Ton direct, concret, sans superlatifs. Chaque message fait moins de 120 mots et 
 
 Selon l'outil connecté :
 
-- HubSpot : recherche de contacts/entreprises correspondant à la cible, création des fiches manquantes ;
+- HubSpot : recherche de contacts/entreprises correspondant à la cible (`search_crm_objects`), puis création des fiches manquantes (`manage_crm_objects`) uniquement après validation de la liste par l'utilisateur. Aucune autre écriture : ni email marketing, ni publication, ni modification de propriétés ou de pipelines ;
 - Notion : base de prospects existante, ajout des nouveaux ;
 - Sans CRM connecté : tableau de suivi dans la conversation, exportable en CSV (contact, entreprise, canal, date de 1er contact, statut, prochaine relance).
 

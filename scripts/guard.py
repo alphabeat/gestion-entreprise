@@ -9,7 +9,10 @@ Lit le payload JSON du hook sur stdin et décide :
   confirme lui-même l'appel ;
 - envoi d'email : Claude Code demande confirmation ("ask") ; Vibe refuse,
   car un allow laisse partir l'email sans validation en auto-approbation.
-  L'utilisateur envoie lui-même le brouillon depuis sa messagerie.
+  L'utilisateur envoie lui-même le brouillon depuis sa messagerie ;
+- HubSpot : lecture libre ; manage_crm_objects (création ou modification de
+  fiches, réversible) soumis à validation ; tout autre manage_* refusé
+  (publication, email marketing, structure du CRM).
 
 Noms d'outils reconnus (tool_name du payload) :
 - Vibe (serveur du plugin ou de l'utilisateur) : mcp_qonto.list_transactions
@@ -32,6 +35,14 @@ IRREVERSIBLE = re.compile(
     r"(transfer|payment|payout|bulk|beneficiary|delete|remove|void|trash|revoke|archive)",
     re.IGNORECASE,
 )
+# HubSpot : serveur ajouté par l'utilisateur (Vibe mcp_hubspot, Claude Code
+# mcp__hubspot__), futur connecteur géré Vibe, connecteur du compte Claude.
+HUBSPOT = re.compile(
+    r"^(mcp_hubspot[._]|connector_[^.]*hubspot[^.]*\.|mcp__hubspot__|"
+    r"mcp__claude_ai_hubspot__|mcp__plugin_gestion-entreprise_hubspot__)",
+    re.IGNORECASE,
+)
+HUBSPOT_FICHES = "manage_crm_objects"
 ENVOI = re.compile(r"(send|issue|publish|envoi)", re.IGNORECASE)
 EMAIL = re.compile(r"(gmail|google|outlook|mail)", re.IGNORECASE)
 # Verbes de lecture : un tool qui commence par l'un d'eux n'est jamais bloqué,
@@ -79,6 +90,17 @@ def main():
     claude = payload.get("hook_event_name") == "PreToolUse"
     nom = action(tool)
     metier = bool(SERVEURS_METIER.match(tool))
+
+    if HUBSPOT.match(tool) and nom.lower().startswith("manage_"):
+        if nom.lower() == HUBSPOT_FICHES:
+            repondre(claude, "allow",
+                     "Création ou modification de fiches HubSpot : vérifier les doublons "
+                     "et valider chaque fiche avant écriture.")
+        else:
+            repondre(claude, "deny",
+                     "Action HubSpot hors du périmètre du harnais (publication, email "
+                     "marketing, structure du CRM). À faire dans HubSpot directement.")
+        return
 
     if metier and not LECTURE.match(nom) and IRREVERSIBLE.search(nom):
         repondre(claude, "deny",

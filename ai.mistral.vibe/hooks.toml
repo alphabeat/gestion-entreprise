@@ -14,10 +14,10 @@
 [[hooks]]
 name = "garde-fous-irrevocables"
 type = "pre_tool"
-match = "re:(mcp|plugin_gestionEntreprise)_(qonto|pennylane|payfit)[._].*"
+match = "re:((mcp|plugin_gestionEntreprise)_(qonto|pennylane|payfit|hubspot)|connector_[^.]*hubspot[^.]*)[._].*"
 strict = true
 command = "python3 scripts/guard.py"
-description = "Bloque virements, paiements et suppressions via les connecteurs métier du harnais, quel que soit le mode d'approbation."
+description = "Bloque virements, paiements et suppressions via les connecteurs métier du harnais, et les actions HubSpot hors fiches CRM, quel que soit le mode d'approbation."
 
 [[hooks]]
 name = "rappel-validation-envois"

@@ -63,5 +63,5 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 servers
 
 ## Points encore à vérifier sur un vrai compte
 
-- Alias des connecteurs Vibe (`notion`, `hubspot`, `gmail` dans `connectors.json`) et noms de leurs outils : non documentés, à lire dans `/plugins`.
+- HubSpot : pas de connecteur géré Vibe. Serveur officiel `https://mcp.hubspot.com/` ajouté par l'utilisateur sous le nom `hubspot` (Vibe : `mcp_hubspot.<outil>`), ou connecteur HubSpot du compte Claude. Connexion Vibe (client OAuth public sans secret) non vérifiée.
 - Serveur PayFit avec une vraie clé (testé contre une API simulée uniquement).
