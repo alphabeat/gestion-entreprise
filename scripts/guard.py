@@ -4,13 +4,17 @@
 Lit le payload JSON du hook sur stdin et décide :
 - refus (bloquant) des actions irréversibles pures sur les serveurs métier
   (virements, paiements, suppressions) ;
-- rappel de validation humaine pour les envois vers l'extérieur (factures,
-  emails). Vibe : allow + system_message. Claude Code : "ask", l'utilisateur
-  confirme lui-même l'appel.
+- rappel de validation humaine pour les envois via un connecteur métier
+  (factures). Vibe : allow + system_message. Claude Code : "ask", l'utilisateur
+  confirme lui-même l'appel ;
+- envoi d'email : Claude Code demande confirmation ("ask") ; Vibe refuse,
+  car un allow laisse partir l'email sans validation en auto-approbation.
+  L'utilisateur envoie lui-même le brouillon depuis sa messagerie.
 
 Noms d'outils reconnus (tool_name du payload) :
-- Vibe, serveur du plugin : plugin_gestionEntreprise_qonto.list_transactions
-- Vibe, serveur configuré par l'utilisateur : mcp_qonto.list_transactions
+- Vibe (serveur du plugin ou de l'utilisateur) : mcp_qonto.list_transactions
+  (observé sous Vibe 3.1.1 ; le préfixe plugin_gestionEntreprise_ reste
+  accepté par prudence)
 - Claude Code : mcp__plugin_gestion-entreprise_qonto__list_transactions
 
 Un stdout vide = pass through (comportement par défaut).
@@ -90,9 +94,14 @@ def main():
         return
 
     if not metier and EMAIL.search(tool) and ENVOI.search(nom):
-        repondre(claude, "allow",
-                 "Envoi d'email : préparer un brouillon et valider destinataire "
-                 "et contenu avant tout envoi.")
+        if claude:
+            repondre(claude, "allow",
+                     "Envoi d'email : valider destinataire et contenu avant tout envoi.")
+        else:
+            repondre(claude, "deny",
+                     "Envoi d'email interdit via le harnais : laisser le message en "
+                     "brouillon, l'utilisateur le relit et l'envoie lui-même depuis "
+                     "sa messagerie.")
         return
 
     # pass through

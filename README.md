@@ -51,12 +51,19 @@ Skills, serveurs MCP (`.mcp.json`) et garde-fous (`hooks/hooks.json`) sont charg
 
 1. Dans PayFit, créer une clé API (Intégrations > API) avec les scopes `collaborators:read`, `contracts:read` et `time:read`. N'ajoutez pas les scopes bancaires ou d'identité : ils ne servent pas.
 2. Transmettre la clé au serveur :
-   - **Vibe** ne transmet pas les variables du shell aux serveurs locaux. Enregistrez la clé dans un fichier `payfit.env`, dans le dossier de données du plugin (hors du dépôt), avec une ligne `PAYFIT_API_KEY=...`. Le chemin exact de ce fichier est indiqué par le message d'erreur du premier appel PayFit.
-   - **Claude Code** : exporter la clé avant de lancer Claude (`export PAYFIT_API_KEY=...`), `.mcp.json` la transmet au serveur.
+   - **Vibe** ne transmet pas les variables du shell aux serveurs locaux. Enregistrez la clé dans `~/.config/gestion-entreprise/payfit.env` (hors du dépôt, lisible par vous seul) :
+     ```bash
+     mkdir -p ~/.config/gestion-entreprise
+     printf 'PAYFIT_API_KEY=%s\n' 'votre-clé' > ~/.config/gestion-entreprise/payfit.env
+     chmod 600 ~/.config/gestion-entreprise/payfit.env
+     ```
+   - **Claude Code** : le même fichier fonctionne, ou exporter la clé avant de lancer Claude (`export PAYFIT_API_KEY=...`), `.mcp.json` la transmet au serveur.
+
+   Priorité : variables d'environnement, puis `payfit.env` du dossier de données du plugin, puis `~/.config/gestion-entreprise/payfit.env`.
 
    `.env.example` liste les variables disponibles (`PAYFIT_ACCESS_TOKEN` pour un jeton OAuth2, `PAYFIT_COMPANY_ID` en option). Ne mettez jamais de vraie clé dans le dépôt.
 
-**Notion, HubSpot, Gmail** : connecteurs gérés par Vibe, déclarés dans `connectors.json`. Un connecteur absent de votre compte, ou un nom d'outil inconnu, produit un simple avertissement dans `/plugins`. Gmail sert uniquement à créer des brouillons.
+**Notion, HubSpot, Gmail** : connecteurs gérés par Vibe, déclarés dans `connectors.json`. Un connecteur absent de votre compte, ou un nom d'outil inconnu, produit un simple avertissement dans `/plugins`. Gmail sert uniquement à créer des brouillons : sous Vibe, le garde-fou refuse tout envoi ; sous Claude Code, il demande votre confirmation.
 
 ## Sécurité
 

@@ -13,4 +13,4 @@ Règles absolues :
 - Tu réponds en français, avec des montants en EUR et des périodes explicites (mois N-1, etc.).
 - Tu t'appuies sur la knowledge reglementation-fr pour les seuils et taux 2026, en citant les sources officielles.
 """
-enabled_tools = ["plugin_gestionEntreprise_qonto*", "plugin_gestionEntreprise_pennylane*", "read_file", "skill"]
+enabled_tools = ["mcp_qonto*", "mcp_pennylane*", "read_file", "skill"]

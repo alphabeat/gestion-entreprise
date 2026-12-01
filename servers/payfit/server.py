@@ -6,7 +6,8 @@ PayFit n'expose pas de MCP officiel : ce serveur est la preuve du pattern
 
 Auth : clé API privée PayFit (PAYFIT_API_KEY, créée dans PayFit > Intégrations >
 API) ou jeton OAuth2 partenaire (PAYFIT_ACCESS_TOKEN), envoyé en Bearer. Lus dans
-l'environnement ou dans $PLUGIN_DATA/payfit.env (voir charger_config).
+l'environnement, dans $PLUGIN_DATA/payfit.env ou dans
+~/.config/gestion-entreprise/payfit.env (voir charger_config).
 L'identifiant d'entreprise est lu par introspection du jeton
 (POST https://oauth.payfit.com/introspect), ou forcé via PAYFIT_COMPANY_ID.
 Référence : https://developers.payfit.io
@@ -26,29 +27,42 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-def charger_config():
-    """Variables PAYFIT_* : environnement d'abord, puis fichier payfit.env.
+def dossier_config():
+    """Dossier persistant, commun à Vibe et Claude Code (XDG)."""
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
+    return os.path.join(base, "gestion-entreprise")
 
-    Vibe ne transmet pas l'environnement du shell aux serveurs stdio : la clé se
-    range dans payfit.env, dans le dossier de données du plugin (PLUGIN_DATA,
-    hors dépôt). Format : une ligne CLE=valeur par variable.
+
+def lire_env(chemin):
+    """Lit un fichier CLE=valeur (lignes vides et # ignorées)."""
+    valeurs = {}
+    if os.path.isfile(chemin):
+        with open(chemin, encoding="utf-8") as f:
+            for ligne in f:
+                ligne = ligne.strip()
+                if ligne and not ligne.startswith("#") and "=" in ligne:
+                    cle, valeur = ligne.split("=", 1)
+                    valeurs[cle.strip()] = valeur.strip().strip('"').strip("'")
+    return valeurs
+
+
+def charger_config():
+    """Variables PAYFIT_*, par priorité décroissante : environnement, puis
+    $PLUGIN_DATA/payfit.env, puis ~/.config/gestion-entreprise/payfit.env.
+
+    Vibe ne transmet pas l'environnement du shell aux serveurs stdio, et son
+    PLUGIN_DATA est recréé à chaque session : la clé se range donc dans le
+    fichier persistant de ~/.config (hors dépôt).
     """
-    config = {}
+    config = lire_env(os.path.join(dossier_config(), "payfit.env"))
     dossier = os.environ.get("PLUGIN_DATA") or os.environ.get("CLAUDE_PLUGIN_DATA")
     if dossier:
-        chemin = os.path.join(dossier, "payfit.env")
-        if os.path.isfile(chemin):
-            with open(chemin, encoding="utf-8") as f:
-                for ligne in f:
-                    ligne = ligne.strip()
-                    if ligne and not ligne.startswith("#") and "=" in ligne:
-                        cle, valeur = ligne.split("=", 1)
-                        config[cle.strip()] = valeur.strip().strip('"').strip("'")
+        config.update(lire_env(os.path.join(dossier, "payfit.env")))
     config.update({k: v for k, v in os.environ.items() if k.startswith("PAYFIT_") and v})
-    return config, dossier
+    return config
 
 
-CONFIG, DOSSIER_DONNEES = charger_config()
+CONFIG = charger_config()
 API_BASE = CONFIG.get("PAYFIT_API_BASE", "https://partner-api.payfit.com").rstrip("/")
 OAUTH_BASE = CONFIG.get("PAYFIT_OAUTH_BASE", "https://oauth.payfit.com").rstrip("/")
 TOKEN = CONFIG.get("PAYFIT_ACCESS_TOKEN") or CONFIG.get("PAYFIT_API_KEY") or ""
@@ -108,11 +122,11 @@ TOOLS = [
 
 def requete(url, data=None):
     if not TOKEN:
-        ou = (os.path.join(DOSSIER_DONNEES, "payfit.env") if DOSSIER_DONNEES
-              else "la variable d'environnement PAYFIT_API_KEY")
+        ou = os.path.join(dossier_config(), "payfit.env")
         raise RuntimeError(
             "PAYFIT_API_KEY ou PAYFIT_ACCESS_TOKEN manquant : créer une clé API privée dans "
-            f"PayFit (Intégrations > API) et l'enregistrer dans {ou} (ligne PAYFIT_API_KEY=...)."
+            f"PayFit (Intégrations > API) et l'enregistrer dans {ou} (ligne PAYFIT_API_KEY=..., "
+            "fichier lisible par vous seul : chmod 600), ou dans la variable d'environnement PAYFIT_API_KEY."
         )
     headers = {"Authorization": f"Bearer {TOKEN}", "Accept": "application/json"}
     body = None

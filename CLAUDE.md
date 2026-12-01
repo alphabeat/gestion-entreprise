@@ -20,20 +20,20 @@ Vibe détecte le format natif grâce au `$schema` de `plugin.json` et ignore alo
 ## Règles du projet (non négociables)
 
 - **Lecture seule par défaut.** Aucun outil, skill ou agent ne fait de virement, paiement, suppression, envoi d'email, validation d'écriture, bulletin ou DSN. Les envois passent par des brouillons validés par un humain.
-- **Aucun secret dans le dépôt.** OAuth pour les MCP distants, variables d'environnement ou fichier `$PLUGIN_DATA/<serveur>.env` pour les serveurs locaux. Toute nouvelle variable va dans `.env.example`, vide.
+- **Aucun secret dans le dépôt.** OAuth pour les MCP distants, variables d'environnement ou fichier `~/.config/gestion-entreprise/<serveur>.env` pour les serveurs locaux (`PLUGIN_DATA` de Vibe est recréé à chaque session). Toute nouvelle variable va dans `.env.example`, vide.
 - **Serveurs `servers/`** : Python stdlib, lecture seule, démarrage sans identifiants (erreur explicite à l'appel), champs personnels inutiles retirés des réponses.
 - **Chiffres réglementaires** (taux, seuils, PASS) : uniquement dans `ai.mistral.vibe/knowledge/reglementation-fr/`, avec la source officielle.
 - **Langue** : tout le contenu est en français, avec les accents, sauf dans les identifiants (noms de skills, de dossiers, de hooks, clés JSON/TOML, `keywords`). Pas de tiret cadratin.
 
-## Noms d'outils (vérifiés dans le code source de Vibe, novembre 2026)
+## Noms d'outils (observés dans une session Vibe 3.1.1, décembre 2026)
 
 | Origine | Vibe (payload des hooks, `enabled_tools`) | Claude Code |
 |---|---|---|
-| Serveur MCP du plugin | `plugin_gestionEntreprise_<serveur>.<outil>` | `mcp__plugin_gestion-entreprise_<serveur>__<outil>` |
-| Serveur MCP configuré par l'utilisateur | `mcp_<serveur>.<outil>` | `mcp__<serveur>__<outil>` |
+| Serveur MCP du plugin | `mcp_<serveur>.<outil>` | `mcp__plugin_gestion-entreprise_<serveur>__<outil>` |
+| Serveur MCP configuré par l'utilisateur | `mcp_<serveur>.<outil>` (même nom) | `mcp__<serveur>__<outil>` |
 | Connecteur | `connector_<alias>.<outil>` (alias du compte, casse variable) | `mcp__claude_ai_<Nom>__<outil>` |
 
-- `gestionEntreprise` vient de `toolNamespace` dans `plugin.json`. Le changer casse les hooks et les agents.
+- Sous Vibe 3.1.1, `toolNamespace` (`gestionEntreprise`) n'apparaît pas dans les noms d'outils : un serveur du plugin et un serveur utilisateur de même nom sont indiscernables. Les regex acceptent encore le préfixe `plugin_gestionEntreprise_` par prudence.
 - Les skills s'appellent `gestion-entreprise:<skill>` dans les deux hôtes.
 - Les `match` Vibe sont des globs ou des regex `re:` (correspondance complète, insensible à la casse). Les `matcher` Claude sont des regex JavaScript non ancrées et sensibles à la casse.
 - Pas de `allowed-tools` dans les skills : Vibe ne l'applique pas et les noms diffèrent entre les hôtes.
@@ -53,8 +53,8 @@ python3 -c "import tomllib,glob;[tomllib.load(open(f,'rb')) for f in glob.glob('
 claude plugin validate .
 
 # Garde-fou : la lecture passe (sortie vide), l'irréversible est refusé, dans les deux formats
-echo '{"tool_name":"plugin_gestionEntreprise_qonto.list_transfers","hook_event_name":"pre_tool"}' | python3 scripts/guard.py
-echo '{"tool_name":"plugin_gestionEntreprise_qonto.create_transfer","hook_event_name":"pre_tool"}' | python3 scripts/guard.py
+echo '{"tool_name":"mcp_qonto.list_transfers","hook_event_name":"pre_tool"}' | python3 scripts/guard.py
+echo '{"tool_name":"mcp_qonto.create_transfer","hook_event_name":"pre_tool"}' | python3 scripts/guard.py
 echo '{"tool_name":"mcp__plugin_gestion-entreprise_qonto__create_transfer","hook_event_name":"PreToolUse"}' | python3 scripts/guard.py
 
 # Serveur PayFit : répond sans identifiants, ne plante pas
@@ -65,4 +65,3 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 servers
 
 - Alias des connecteurs Vibe (`notion`, `hubspot`, `gmail` dans `connectors.json`) et noms de leurs outils : non documentés, à lire dans `/plugins`.
 - Serveur PayFit avec une vraie clé (testé contre une API simulée uniquement).
-- Chemin exact de `PLUGIN_DATA` sous Vibe (donné par le message d'erreur du serveur PayFit).
