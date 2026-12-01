@@ -55,7 +55,7 @@ Détail et adaptations françaises dans [correspondance-small-business.md](corre
 
 **Commun**
 
-25. [ ] Ajouter le fichier `LICENSE` (MIT annoncé dans les manifestes, fichier absent).
+25. [x] Ajouter le fichier `LICENSE` (MIT, ajouté le 01/12/2026).
 26. [ ] Vérifier la licence Apache 2.0 du plugin Small Business : aucun texte n'a été copié à ce jour, mais citer l'inspiration (déjà fait dans le README) et ajouter une notice si du contenu est repris.
 27. [ ] Politique de confidentialité en HTTPS sur julienkilo.com : flux de données (OAuth direct Qonto et Pennylane, serveur PayFit local, aucune donnée conservée par l'éditeur), RGPD, contact. Ajouter aussi une section « Confidentialité » au README.
 28. [ ] Avertissement visible : aide à la préparation, pas un conseil comptable, fiscal, juridique ou RH (comme le plugin d'origine).

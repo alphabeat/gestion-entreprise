@@ -229,4 +229,4 @@ Priorités tirées de la [correspondance avec Small Business](docs/correspondanc
 
 ## Licence
 
-MIT
+MIT, voir [LICENSE](LICENSE).
